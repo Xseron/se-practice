@@ -1,0 +1,188 @@
+Read-only review of two small patches. Answer in text only; do not invent test results. I give you the real outputs I ran.
+
+Risk R1: CI (.github/workflows/build.yml) used pnpm 8 while pnpm-lock.yaml is lockfileVersion 9.0. Locally, `CI=true npx pnpm@8.15.9 install` printed "WARN Ignoring not compatible lockfile" and resolved nuxt 3.21.11 / vue 3.5.47 / @nuxt/icon 2.6.5 instead of the locked 3.12.2 / 3.4.30 / 2.2.1.
+Risk R2: `pnpm generate` printed "Module @nuxt/icon is disabled due to incompatibility issues: Nuxt version >=4.0.0 is required but currently using 3.12.2", so every <Icon> renders nothing.
+
+For each patch: (a) does it fix the risk it targets, (b) what could it break, (c) is there a smaller or safer alternative, (d) anything you would reject or change. Then: is each test a fair "fails before, passes after" check of its risk, or could it pass while the risk remains? Be concrete and brief.
+
+===== patch R1 =====
+commit 5e7a4edffa451c1d3ba9edc5902e3cf0c0dafc52
+Author: David Torossyan <torossyan.david@mail.ru>
+Date:   Sat Dec 5 14:05:04 2026 +0500
+
+    sis-05: mitigate R1 - CI uses pnpm 9 and a frozen lockfile
+
+diff --git a/sis-05/project/.github/workflows/build.yml b/sis-05/project/.github/workflows/build.yml
+index f87dbbc..389d369 100644
+--- a/sis-05/project/.github/workflows/build.yml
++++ b/sis-05/project/.github/workflows/build.yml
+@@ -19,7 +19,7 @@ jobs:
+     - name: Setup PNPM
+       uses: pnpm/action-setup@v2
+       with:
+-        version: 8
++        version: 9
+ 
+     - name: Use Node.js ${{ matrix.node-version }}
+       uses: actions/setup-node@v3
+@@ -29,7 +29,7 @@ jobs:
+ 
+     - name: Install & Generate 🔧
+       run: |
+-        pnpm install
++        pnpm install --frozen-lockfile
+         pnpm generate
+ 
+     - name: Deploy 🚀
+
+===== patch R2 (package.json; the lockfile changed accordingly, 40 insertions, 41 deletions) =====
+commit 8f20aa056c4bb3125adb2e8c38ac1d1c213d081d
+Author: David Torossyan <torossyan.david@mail.ru>
+Date:   Sat Dec 5 14:06:18 2026 +0500
+
+    sis-05: mitigate R2 - @nuxt/icon 1.x, compatible with Nuxt 3
+
+diff --git a/sis-05/project/package.json b/sis-05/project/package.json
+index 0234c31..fb0ca15 100644
+--- a/sis-05/project/package.json
++++ b/sis-05/project/package.json
+@@ -19,7 +19,7 @@
+   },
+   "devDependencies": {
+     "@iconify/utils": "^3.1.0",
+-    "@nuxt/icon": "^2.2.1",
++    "@nuxt/icon": "^1.15.0",
+     "autoprefixer": "^10.4.19",
+     "nuxt": "^3.12.2",
+     "postcss": "^8.4.38",
+
+===== project/tests/R1-ci-lockfile.test.ts =====
+     1	import { readFileSync } from 'node:fs'
+     2	import { describe, expect, test } from 'vitest'
+     3	
+     4	// R1: CI must install exactly what pnpm-lock.yaml pins. pnpm ignores a lockfile written by a newer
+     5	// major ("Ignoring not compatible lockfile") and resolves fresh versions, so the deployed site is
+     6	// built from packages nobody tested locally.
+     7	
+     8	const workflow = readFileSync('.github/workflows/build.yml', 'utf8')
+     9	const lockfile = readFileSync('pnpm-lock.yaml', 'utf8')
+    10	
+    11	describe('R1 CI installs the locked dependencies', () => {
+    12	  test('R1 the CI pnpm major matches the lockfile major', () => {
+    13	    const lockMajor = lockfile.match(/^lockfileVersion:\s*'?(\d+)/m)?.[1]
+    14	    const setup = workflow.match(/pnpm\/action-setup@[\s\S]*?version:\s*'?(\d+)/)?.[1]
+    15	    expect(lockMajor, 'lockfileVersion in pnpm-lock.yaml').toBeDefined()
+    16	    expect(setup, 'pnpm version in .github/workflows/build.yml').toBe(lockMajor)
+    17	  })
+    18	
+    19	  test('R1 the CI install refuses to change the lockfile', () => {
+    20	    const installLines = workflow.split('\n').filter((l) => /\bpnpm install\b/.test(l))
+    21	    expect(installLines.length).toBeGreaterThan(0)
+    22	    for (const line of installLines) expect(line).toContain('--frozen-lockfile')
+    23	  })
+    24	})
+
+===== project/tests/R2-module-compat.test.ts =====
+     1	import { readFileSync } from 'node:fs'
+     2	import { createRequire } from 'node:module'
+     3	import { describe, expect, test } from 'vitest'
+     4	
+     5	// R2: Nuxt silently disables a module whose `meta.compatibility.nuxt` range does not match the
+     6	// installed Nuxt ("Module @nuxt/icon is disabled due to incompatibility issues"). The build still
+     7	// succeeds, but every <Icon> on the page renders nothing.
+     8	
+     9	const require = createRequire(import.meta.url)
+    10	const nuxtVersion: string = require('nuxt/package.json').version
+    11	
+    12	const config = readFileSync('nuxt.config.ts', 'utf8')
+    13	const modules = [...(config.match(/modules:\s*\[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1])
+    14	
+    15	function parse(v: string): number[] {
+    16	  return v.replace(/^[^\d]*/, '').split('-')[0].split('.').map((n) => Number(n) || 0)
+    17	}
+    18	
+    19	function cmp(a: number[], b: number[]): number {
+    20	  for (let i = 0; i < 3; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) - (b[i] ?? 0)
+    21	  return 0
+    22	}
+    23	
+    24	/** Supports the forms modules actually use: ">=x.y.z", "^x.y.z", "*", joined by "||". */
+    25	export function satisfies(version: string, range: string): boolean {
+    26	  const v = parse(version)
+    27	  return range.split('||').map((r) => r.trim()).some((r) => {
+    28	    if (r === '' || r === '*') return true
+    29	    if (r.startsWith('>=')) return cmp(v, parse(r.slice(2))) >= 0
+    30	    if (r.startsWith('^')) { const b = parse(r.slice(1)); return v[0] === b[0] && cmp(v, b) >= 0 }
+    31	    throw new Error(`unsupported range "${r}"`)
+    32	  })
+    33	}
+    34	
+    35	describe('R2 every configured Nuxt module is compatible with the installed Nuxt', () => {
+    36	  test('nuxt.config.ts lists the modules', () => {
+    37	    expect(modules).toEqual(expect.arrayContaining(['@nuxtjs/i18n', '@nuxt/icon']))
+    38	  })
+    39	
+    40	  test.each(modules)('R2 %s accepts the installed nuxt', async (name) => {
+    41	    const mod = (await import(name)).default
+    42	    const meta = await mod.getMeta()
+    43	    const range: string = meta.compatibility?.nuxt ?? '*'
+    44	    expect(satisfies(nuxtVersion, range), `${name} needs nuxt ${range}, installed ${nuxtVersion}`).toBe(true)
+    45	  })
+    46	})
+
+===== test run BEFORE the fixes =====
+
+> nuxt-app@ test C:\David\uni\se\se-practice\sis-05\project
+> vitest run
+
+
+ RUN  v2.1.9 C:/David/uni/se/se-practice/sis-05/project
+
+ ❯ tests/R1-ci-lockfile.test.ts (2 tests | 2 failed) 12ms
+   × R1 CI installs the locked dependencies > R1 the CI pnpm major matches the lockfile major 8ms
+     → pnpm version in .github/workflows/build.yml: expected '8' to be '9' // Object.is equality
+   × R1 CI installs the locked dependencies > R1 the CI install refuses to change the lockfile 3ms
+     → expected '        pnpm install' to contain '--frozen-lockfile'
+ ❯ tests/R2-module-compat.test.ts (3 tests | 1 failed) 2428ms
+   ✓ R2 every configured Nuxt module is compatible with the installed Nuxt > R2 @nuxtjs/i18n accepts the installed nuxt 2230ms
+   × R2 every configured Nuxt module is compatible with the installed Nuxt > R2 @nuxt/icon accepts the installed nuxt 194ms
+     → @nuxt/icon needs nuxt >=4.0.0, installed 3.12.2: expected false to be true // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/R1-ci-lockfile.test.ts > R1 CI installs the locked dependencies > R1 the CI pnpm major matches the lockfile major
+
+ Test Files  2 failed (2)
+      Tests  3 failed | 2 passed (5)
+   Start at  14:04:21
+   Duration  3.22s (transform 100ms, setup 0ms, collect 139ms, tests 2.44s, environment 0ms, prepare 514ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit=1
+
+===== test run AFTER the fixes =====
+
+> nuxt-app@ test C:\David\uni\se\se-practice\sis-05\project
+> vitest run
+
+
+ RUN  v2.1.9 C:/David/uni/se/se-practice/sis-05/project
+
+ ✓ tests/R1-ci-lockfile.test.ts (2 tests) 4ms
+ ✓ tests/R2-module-compat.test.ts (3 tests) 2298ms
+   ✓ R2 every configured Nuxt module is compatible with the installed Nuxt > R2 @nuxtjs/i18n accepts the installed nuxt 2157ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  14:05:47
+   Duration  3.08s (transform 89ms, setup 0ms, collect 135ms, tests 2.30s, environment 0ms, prepare 489ms)
+
+exit=0
+
+===== pnpm 9 frozen install after R1 =====
+Lockfile is up to date, resolution step is skipped
++ vue 3.4.30
++ @nuxt/icon 2.2.1
++ nuxt 3.12.2
+Done in 8.1s using pnpm v9.15.9
+exit=0

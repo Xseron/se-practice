@@ -1,0 +1,4 @@
+project/node_modules/
+project/.nuxt/
+project/.output/
+project/dist

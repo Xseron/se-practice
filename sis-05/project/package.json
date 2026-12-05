@@ -1,0 +1,28 @@
+{
+  "name": "nuxt-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "github": "nuxt build --preset github_pages",
+    "pull": "npx gh-pages --dotfiles -d .output/public",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "dependencies": {
+    "@nuxtjs/i18n": "^9.0.0",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0"
+  },
+  "devDependencies": {
+    "@iconify/utils": "^3.1.0",
+    "@nuxt/icon": "^2.2.1",
+    "autoprefixer": "^10.4.19",
+    "nuxt": "^3.12.2",
+    "postcss": "^8.4.38",
+    "sass": "^1.77.6",
+    "tailwindcss": "^3.4.3"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "about": "About",
+    "projects": "Projects",
+    "experience": "Experience",
+    "blog": "Blog",
+    "contact": "Contact"
+  },
+  "hero": {
+    "eyebrow": "BLOCKCHAIN & CYBERSECURITY",
+    "title": "Building cryptography that runs in production",
+    "subtitle": "19 y.o. Golang developer at Gamma Technologies - PKCS#11, FIDO2, VPN. Building products through JaiSite. CS student at KBTU, Almaty.",
+    "btn_telegram": "Telegram",
+    "btn_github": "GitHub",
+    "btn_projects": "Projects ↓"
+  },
+  "about": {
+    "label": "ABOUT",
+    "text": "I'm 19, and I write code that production systems depend on for security. Currently building cryptographic libraries and VPN infrastructure at Gamma Technologies. In parallel, shipping products through JaiSite and launching Cashually.\n\nStarted freelancing at 15, became a startup CTO at 16. Go, C, Python, Docker - not resume keywords, but tools I use to solve problems every day. CS student at KBTU, based in Almaty.",
+    "stat_projects": "projects in production",
+    "stat_years": "years in development",
+    "stat_nda": "crypto systems under NDA",
+    "stat_age": "years old"
+  },
+  "projects": {
+    "label": "PROJECTS",
+    "security_title": "Security & Cryptography",
+    "products_title": "Products",
+    "community_title": "Community",
+    "status": {
+      "production": "Production",
+      "beta": "Beta",
+      "open_source": "Open Source"
+    },
+    "items": {
+      "pkcs11": { "name": "PKCS#11 Library", "description": "Cryptographic library for HSM integration - secure key storage and crypto operations via a standardized interface." },
+      "fido2": { "name": "FIDO2 WebAuthn", "description": "Passwordless authentication implementing FIDO2/WebAuthn for the JavaSim platform - biometric and hardware key login." },
+      "vpn": { "name": "VPN Load Balancer", "description": "VPN server load balancer - traffic distribution and failover for scalable VPN infrastructure." },
+      "cashually": { "name": "Cashually", "description": "Finance for those who are tired of spreadsheets. Import statements from Kaspi, Freedom, or Forte - get auto-analytics, budgets, forecasts, and multi-currency." },
+      "mochiron_auction": { "name": "Mochiron Auction", "description": "Car auction aggregator for Copart and IAAI. Search, CARFAX, delivery calculator, and logistics across 13+ countries." },
+      "mochiron_cars": { "name": "Mochiron Cars", "description": "Car sales platform with catalog, filters, and CMS-powered content management." },
+      "jaisite": { "name": "JaiSite", "description": "Link-in-bio page builder. A simple way to gather all your links in one place." },
+      "analizy": { "name": "Analizy Prosto", "description": "Simplified medical test ordering - pick a test, place an order via Invitro API." },
+      "almacup": { "name": "Alma Cup", "description": "University sports tournament platform for Kazakhstan." },
+      "nairi": { "name": "Nairi", "description": "Website for the Association of Armenian Cultural Centers of Kazakhstan." }
+    }
+  },
+  "experience": {
+    "label": "EXPERIENCE",
+    "items": {
+      "gamma": "Crypto libraries, VPN infrastructure, and HSM integrations - the code that security depends on",
+      "jaisite": "Websites, mobile apps, SEO, paid ads, and Telegram bots - full cycle",
+      "rfmsh": "Digitized school processes and founded the MPD programming community",
+      "myextra": "Built an extracurricular activities platform at 16",
+      "quantasoil": "Startup experience: from idea to pitch, financial management"
+    },
+    "early_start": "Early Start"
+  },
+  "blog": {
+    "label": "BLOG",
+    "description": "Breaking down cryptography, blockchain, and InfoSec - from theory to working code",
+    "read_more": "All posts →"
+  },
+  "cta": {
+    "heading": "Let's work together",
+    "line1": "Blockchain, cybersecurity, and cryptography are my primary focus.",
+    "line2": "Websites, mobile apps, SEO, and Telegram bots - through JaiSite.",
+    "button": "Message on Telegram"
+  },
+  "footer": { "copyright": "© 2026 David Torossyan" },
+  "error": { "title": "Page not found", "back": "Back to home" }
+}

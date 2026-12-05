@@ -26,6 +26,8 @@ export function satisfies(version: string, range: string): boolean {
   const v = parse(version)
   return range.split('||').map((r) => r.trim()).some((r) => {
     if (r === '' || r === '*') return true
+    // A compound range such as ">=3.0.0 <4.0.0" must not be half-read as ">=3.0.0": refuse it.
+    if (/\s/.test(r)) throw new Error(`unsupported compound range "${r}"`)
     if (r.startsWith('>=')) return cmp(v, parse(r.slice(2))) >= 0
     if (r.startsWith('^')) { const b = parse(r.slice(1)); return v[0] === b[0] && cmp(v, b) >= 0 }
     throw new Error(`unsupported range "${r}"`)

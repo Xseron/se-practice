@@ -36,7 +36,7 @@ These are the only commands an agent may run without asking. Each one exists in 
 | Purpose | Command |
 | --- | --- |
 | Install exactly the locked dependencies | `pnpm install --frozen-lockfile` |
-| Run the tests | none yet: there is no test runner (see Test expectations) |
+| Run the tests (Vitest, `tests/*.test.ts`) | `pnpm test` |
 | Type check | `npx nuxi typecheck` (note: downloads `vue-tsc` on first use) |
 | Static build (what CI deploys) | `pnpm generate` |
 | Production build | `pnpm build` |
@@ -55,9 +55,8 @@ There is no linter configured. Do not invent a `pnpm lint` command.
 
 ## Test expectations
 
-- There are no automated tests yet. Until a test runner is added (with review), a change is
-  verified by `npx nuxi typecheck` and `pnpm generate`.
-- Before a change is done: `pnpm generate` ends with
+- Before a change is done: `pnpm test` passes, `npx nuxi typecheck` reports no errors, and
+  `pnpm generate` prints no `Module ... is disabled` warning and ends with
   `You can now deploy .output/public to any static hosting!`.
 - A bug fix comes with a test that fails before the fix.
 - Report the real command output. Never claim a test passed without running it.

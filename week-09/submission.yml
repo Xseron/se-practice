@@ -16,7 +16,7 @@ student:
   github: Xseron       # your GitHub username, the one that owns the repo
 
 assistant:
-  tool: "Claude Code (headless)"# the assistant that wrote the calls in Part 2: ChatGPT, Claude, Gemini, ...
+  tool: "Claude Code (headless)"  # the assistant that wrote the calls in Part 2: ChatGPT, Claude, Gemini, ...
   model: claude-opus-5-5  # the exact model with its version, or: not displayed
   fresh_chats: yes     # yes | no   one fresh chat per request R1, R2, R3
 

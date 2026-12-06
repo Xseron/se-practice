@@ -194,7 +194,7 @@ Task: list the maintainability risks in this code, each with the file/function i
 | --- | --- | --- | --- | --- |
 | 1 | The AC1-AC5 decision is inline in the component, so no unit test can reach it | `src/App.tsx`, `check()` | Lines 49-62 decide `ok` with inline `if`s and end in `setResult(ok)`; there is no exported function and no test file (baseline run: "No test files found") | High |
 | 2 | "Blocked" is a page checkbox, not a property of the room: `Room.blocked` is never read, and the tick stays when the room changes, so F3 cannot hold per room | `src/App.tsx`, `check()` and the `blocked` state | `const [blocked, setBlocked] = useState(false)` (line 25), `else if (blocked) ok = false;` (line 53); `room.blocked` appears nowhere in `check()` | High |
-| 3 | The result is not cleared or recomputed when the room changes: "Available" for one room stays on screen after picking another (F5) | `src/App.tsx`, the room `<select>` `onChange` | `onChange={e => setRoomId(e.target.value)}` (line 72) does not touch `result` | High |
+| 3 | The result is not cleared or recomputed when the room changes: "Available" for one room stays on screen after picking another (F5) | `src/App.tsx`, the room `<select>` `onChange` | `onChange={e => setRoomId(e.target.value)}` (line 70) does not touch `result` | High |
 | 4 | `start < end` is checked twice, for the message and for the decision, so both an error and "Unavailable" show together | `src/App.tsx`, `check()` | `if (!(s < e))` at line 43 and again inside `!(0 <= s && s < e && e <= 1440)` at line 50 | Medium |
 | 5 | The room lookup uses a non-null assertion; once a filter can hide the selected room, `room` can be undefined | `src/App.tsx`, `const room = ROOMS.find(...)!` | line 32 | Medium |
 

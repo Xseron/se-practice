@@ -107,6 +107,7 @@
   "contact.errEmail": "Enter an e-mail address like name@example.com.",
   "contact.errMsgShort": "The message must be at least 10 characters.",
   "contact.errMsgLong": "The message must be at most 1500 characters.",
+  "contact.errMsgEncoded": "Too long for a mail link. Shorten the message or write to the address above directly.",
   "contact.subject": "Website message from {name}",
   "contact.replyTo": "Reply to: {email}",
   "contact.opened": "Your e-mail app should open now. If nothing happens, use the link below or copy the address above.",

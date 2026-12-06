@@ -9,7 +9,7 @@
   const nav = document.getElementById('site-nav');
   if (!button || !nav) return;
 
-  const mobile = window.matchMedia('(max-width: 719.98px)');
+  const mobile = window.matchMedia('(max-width: 1079.98px)');
 
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
 

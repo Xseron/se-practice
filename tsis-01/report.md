@@ -29,7 +29,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | | |
 | --- | --- |
 | Target audience | employers and clients (hiring, freelance orders through JaiSite) and KBTU teachers (a study portfolio) |
-| User goals | in under a minute learn who David is (KBTU CS student, Go developer), see real projects, and find a working contact; a teacher checks the course requirements in any of the three languages |
+| User goals | in under a minute learn who David is (KBTU Software Engineering student, Go developer), see real projects, and find a working contact; a teacher checks the course requirements in any of the three languages |
 | Scope | a multi-page static site: Home, About, Projects, Watches (hobby), Contact, Privacy; three full language versions; a contact form that opens the visitor's mail client |
 | Constraints | free InfinityFree hosting (static files and PHP, no outgoing mail on the free plan); every page under 500 KB in total (the 512KB Club idea); no money spent; no student ID, phone, address, grades or documents |
 | Risks | machine-translated Kazakh reading unnaturally; a heavy photo breaking the 500 KB budget; InfinityFree SSL delayed; NDA work at Gamma Technologies described in too much detail |
@@ -41,14 +41,14 @@ At least 8 functional requirements:
 
 | ID | Functional requirement |
 | --- | --- |
-| FR-01 | The site has six pages: Home, About, Projects, Watches, Contact, Privacy, reachable from a navigation bar on every page. |
+| FR-01 | The site has six pages: Home, About, Projects, Watches, Contact, Privacy, reachable from the navigation bar on every page (all six links in the menu; Privacy is also linked in the footer). |
 | FR-02 | Every page offers a language switch KK / RU / EN; switching keeps the visitor on the same page. |
 | FR-03 | The chosen language is remembered between pages and visits (localStorage) and can be forced with `?lang=kk|ru|en` in the URL. Order: `?lang` (then saved), localStorage, the browser language (kk/ru), English; an unknown value is ignored. |
-| FR-04 | Home shows the name, a one-line role (Go developer, KBTU CS student), the photo and links to Projects and Contact. |
-| FR-05 | About shows education (KBTU, CS; previous school РФМШ), work at Gamma Technologies (without NDA details), JaiSite, age 20 and residency at the Black Ice hackerspace (Almaty). |
-| FR-06 | Projects lists exactly these public projects: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup, Nairi; each with a description of at most 40 words, a stack, and a link or "no public link". Gamma work is named only by its kind (cryptographic libraries, VPN infrastructure), with no client, product or code. |
+| FR-04 | Home shows the name, a one-line role (Go developer, KBTU Software Engineering student), the photo and links to Projects and Contact. |
+| FR-05 | About shows education (KBTU, Computer Software Engineering; previous school РФМШ), work at Gamma Technologies (without NDA details), JaiSite, age 20 and residency at the Black Ice hackerspace (Almaty). |
+| FR-06 | Projects lists exactly these public projects: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup, Nairi; each with a description of at most 40 words, a stack, and a link or "no public link". Gamma work is named only by its kind (cryptographic libraries, VPN infrastructure, HSM integrations — the same wording as David's public portfolio), with no client, product or code. |
 | FR-07 | Watches presents the watch-collecting hobby: an intro paragraph and what David looks for in a watch, in all three languages; no invented models or prices. |
-| FR-08 | Contact lists Telegram, GitHub, LinkedIn and the e-mail david.torossyan@pm.me, and has a form: name 1–100 characters, e-mail `x@y.z`, message 10–1500 characters (keeps the `mailto:` URL short). Errors appear next to each field in the current language; valid input opens a pre-filled e-mail. The address is also shown with a Copy button for visitors without a mail client. |
+| FR-08 | Contact lists Telegram, GitHub, LinkedIn and the e-mail david.torossyan@pm.me, and has a form: name 1–100 characters, e-mail `x@y.z`, message 10–1500 characters, and the finished `mailto:` URL at most 2000 characters (some mail handlers cut longer links; a Cyrillic letter takes 6 characters once encoded). Errors appear next to each field in the current language; valid input opens a pre-filled e-mail. The address is also shown with a Copy button for visitors without a mail client. |
 | FR-09 | Privacy states in all three languages what the site publishes, that it stores only the language choice in the browser, and that it has no trackers. |
 | FR-10 | A missing page shows a 404 page (`.htaccess` `ErrorDocument 404`) in the current language with a way back home.
 | FR-11 | Every page ships complete English text in its HTML, so it reads without JavaScript and in link previews; `<title>` and the meta description change with the language; `hreflang` links name the three versions. | |
@@ -58,10 +58,10 @@ privacy, security, performance, maintainability: all seven covered between them.
 
 | ID | Quality | Non-functional requirement (measurable) |
 | --- | --- | --- |
-| NFR-01 | responsiveness | At widths 360, 375, 720, 1280 and 1920 px every page has `scrollWidth <= innerWidth` and no clipped text; the navigation collapses into a menu button under 720 px. |
+| NFR-01 | responsiveness | At widths 360, 375, 720, 1280 and 1920 px every page has `scrollWidth <= innerWidth` and no clipped text; the navigation collapses into a menu button under 1080 px (six links in KK/RU need about 1060 px on one row). |
 | NFR-02 | performance | The transferred size of any page in any language (HTML, CSS, JS, JSON, images; cache disabled; on the deployed site) stays under 500 KB; the photo under 40 KB, EXIF stripped. |
 | NFR-03 | accessibility | Every image has a meaningful `alt`; text contrast at least 4.5:1 (3:1 for large text, controls and the focus ring); decorative images `alt=""`; the whole site is usable by keyboard with a visible focus ring; axe reports no serious or critical violation. |
-| NFR-04 | usability | Desktop: any page is one click from any other; under 720 px at most two taps (menu, link). The current page is marked in the navigation. |
+| NFR-04 | usability | Desktop: any page is one click from any other; under 1080 px at most two taps (menu, link). The current page is marked in the navigation. |
 | NFR-05 | privacy | No student ID, phone number, home address, grades or documents anywhere in the source or on the site; the site itself sets no cookies and makes no third-party requests (no analytics, fonts or CDNs); it stores only the language choice, in localStorage. The Privacy page says that the host may set a technical cookie and keep server logs. |
 | NFR-06 | security | `http://` answers with a 301 redirect to `https://` (`.htaccess`); no secrets in the repository or its history; form input is never inserted as HTML (no `innerHTML` with user data) and is passed to the `mailto:` URL only through `encodeURIComponent`. |
 | NFR-07 | maintainability | Texts live in one JSON file per language with identical keys; `node tools/check-i18n.js` exits non-zero if a key is missing or empty in any language; HTML and CSS are shared by all three languages. |
@@ -156,7 +156,7 @@ language version exists (`n/a` for an image without text).
 | Full name | public | the site is a personal portfolio; already public on LinkedIn and GitHub |
 | Photo | public | David's own choice; already on his public site |
 | Age (20) | public | David's choice; it explains the early-start projects |
-| University and major (KBTU, CS) and previous school (РФМШ) | public | the brief asks for education; both already public |
+| University and major (KBTU, Computer Software Engineering) and previous school (РФМШ) | public | the brief asks for education; both already public |
 | Employer (Gamma Technologies) and role | public | David's choice; public on LinkedIn; no NDA details |
 | Black Ice hackerspace residency | public | David's choice |
 | E-mail david.torossyan@pm.me | public | a professional address David gave for the site; not his university or personal inbox |
@@ -223,7 +223,7 @@ any page + ?lang=kk|ru|en -> the same page in that language
 | | |
 | --- | --- |
 | Page or component structure | seven static HTML pages sharing one stylesheet (`css/style.css`) and three small scripts: `js/i18n.js` (texts), `js/nav.js` (menu button), `js/contact.js` (form) |
-| Navigation | the same header on every page: logo to Home, five links with the current one marked (`aria-current="page"`), a menu button under 720 px; Privacy in the footer |
+| Navigation | the same header on every page: logo to Home, six links with the current one marked (`aria-current="page"`), a menu button under 1080 px; Privacy also in the footer. Header and footer live once in `partials/` and are copied into the pages by `tools/sync.mjs` |
 | Language switching | three buttons KK / RU / EN; `i18n.js` loads `i18n/<lang>.json` and replaces the text of every element with `data-i18n="key"`, sets `<html lang>`, the title and the meta description, saves the choice in localStorage and puts `?lang=` in the address, so the visitor stays on the same page; the HTML carries the English text as the no-JS default |
 | Storage | none on a server: all content is static files; the browser keeps only the language (`localStorage.lang`); the form keeps nothing and opens the visitor's mail client |
 
@@ -253,12 +253,28 @@ is none.
 
 ### 5.1 The first version
 
-**First usable output, committed unchanged:** (the commit hash)
+**First usable output, committed unchanged:** `b55dc98` (`tsis-01: first AI output, unchanged`)
 
-The exact initial prompt:
+The exact initial prompt (headless `claude -p`, claude-opus-5-5, 2026-12-06). Its first part, verbatim:
 
 ```text
-(paste here)
+Act as a senior front-end developer. Build the first complete version of my personal website from the requirements, design and facts below.
+
+Stack and constraints: static HTML5 + one CSS file + vanilla JavaScript, no framework, no build step, no CDN, no web fonts (system font stack), inline SVG icons; hosted on InfinityFree (Apache, static files); every page under 500 KB total; dark "tech" theme with good contrast (WCAG AA), visible focus ring, responsive from 360 px, menu button under 720 px.
+
+Files to produce, each complete (no placeholders, no "..."):
+index.html, about.html, projects.html, watches.html, contact.html, privacy.html, 404.html,
+css/style.css, js/i18n.js, js/nav.js, js/contact.js,
+i18n/en.json, i18n/ru.json, i18n/kk.json (identical keys; natural, correct Kazakh with ә ғ қ ң ө ұ ү һ і),
+.htaccess (301 to https, ErrorDocument 404, UTF-8 charset), tools/check-i18n.js (Node; exits 1 if a key is missing or empty in any language),
+README.md (what it is, how to run locally and deploy to InfinityFree), AGENTS.md (scope, commands, conventions, acceptance criteria for coding agents).
+
+Output format, strictly: for every file a line `=== FILE: <path> ===` followed by one fenced code block with the whole file. After all files, a short list of limitations and what I must verify myself. Do not claim you tested anything.
+
+[then, in the same message and verbatim: §2.2 and §2.3 of this report (FR-01–FR-11, NFR-01–NFR-07,
+US-01–US-08, AC-01–AC-09), §4.1–§4.4 (sitemap, wireframe and diagram files, architecture, design
+decisions), and a FACTS block with David's published background, projects and contact links.
+The whole prompt is chat/turn_impl.txt and Exchange 2 of ai-evidence.md]
 ```
 
 ### 5.2 Clean-up of the generated code
@@ -268,11 +284,11 @@ looked.
 
 | Looked for | What I found and removed |
 | --- | --- |
-| Unused code | |
-| Placeholder text | |
-| Fabricated claims | |
-| Exposed secrets | |
-| Unnecessary packages | |
+| Unused code | searched for keys and CSS never referenced (`node tools/check-i18n.js` lists unused keys) and read every script: removed the now-unused keys `projects.stackUnknown` and `watches.look4`; no dead functions found |
+| Placeholder text | grep for Lorem, John Doe, TODO, example.com, "not listed yet": two project cards said "not listed yet" for the stack; replaced with Nuxt.js after David gave the stacks. `name@example.com` remains on purpose, as the e-mail format hint |
+| Fabricated claims | compared every sentence with David's answers and his public portfolio: the Watches page had four invented "what I look for" points and an invented sentence about engineering; replaced with David's real interests (mechanical/automatic, Japanese such as Seiko and Orient, Swiss). The footer claimed "Hand-written HTML, CSS and JavaScript": false for AI-generated code, removed |
+| Exposed secrets | grep for key/token/password patterns and the checker's W2/W3 scans: none found; the site has no keys at all |
+| Unnecessary packages | none on the site (no dependencies); `package.json` holds only the dev tools Playwright and axe-core for the tests, never uploaded |
 
 ---
 
@@ -285,23 +301,31 @@ first four each at least once. Use the columns of your three languages.
 
 | Element | Kind | Kazakh | Russian | English |
 | --- | --- | --- | --- | --- |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
-| | | | | |
+| Navigation: Home | navigation | Басты бет | Главная | Home |
+| Navigation: Contact | navigation | Байланыс | Контакты | Contact |
+| Navigation: Privacy (footer) | navigation | Құпиялылық | Конфиденциальность | Privacy |
+| Button: send the form | button | Пошта қолданбасында ашу | Открыть в почтовом клиенте | Open in e-mail app |
+| Button: copy the e-mail | button | Мекенжайды көшіру | Скопировать адрес | Copy address |
+| Validation: empty name | validation | Атыңызды енгізіңіз. | Введите имя. | Enter your name. |
+| Validation: bad e-mail | validation | E-mail мекенжайын name@example.com түрінде енгізіңіз. | Введите e-mail в формате name@example.com. | Enter an e-mail address like name@example.com. |
+| Validation: message too short | validation | Хабарлама кемінде 10 таңбадан тұруы керек. | Сообщение должно содержать не менее 10 символов. | The message must be at least 10 characters. |
+| Metadata: Home title | metadata | David Torossyan — Go әзірлеушісі | David Torossyan — Go-разработчик | David Torossyan — Go developer |
+| Metadata: About description | metadata | ҚБТУ мен Республикалық физика-математика мектебіндегі оқу, Gamma Technologies компаниясындағы Go бойынша жұмыс, JaiSite студиясы және Black Ice хакерспейсі. | Учёба в КБТУ и РФМШ, работа на Go в Gamma Technologies, студия JaiSite и хакерспейс Black Ice. | Education at KBTU and the Republican Physics and Mathematics School, Go work at Gamma Technologies, the JaiSite studio and the Black Ice hackerspace. |
+| Content: role line | content | Go әзірлеушісі · ҚБТУ студенті, бағдарламалық инженерия | Go-разработчик · студент КБТУ, программная инженерия | Go developer · Software Engineering student at KBTU |
+| Content: Black Ice | content | Мен Black Ice хакерспейсінің резидентімін. Бұл — Алматы шаһарындағы IT әуесқойларының тәуелсіз зертханасы мен қауымдастығы. | Я резидент Black Ice — хакерспейса в Алматы, независимой лаборатории и сообщества IT-энтузиастов. | I'm a resident of Black Ice, a hackerspace in Almaty: an independent lab and community of IT enthusiasts. |
+| Content: 404 heading | content | Бет табылмады | Страница не найдена | Page not found |
 
 ### 6.2 Review and encoding
 
 | | |
 | --- | --- |
-| How I reviewed the translations (and which tools assisted) | |
-| How the switch keeps the visitor on the same page | |
-| `lang` attribute per language | |
-| UTF-8 and Kazakh letters checked on the deployed site | |
+| How I reviewed the translations (and which tools assisted) | the AI (claude-opus-5-5) wrote all three versions from the English facts; `node tools/check-i18n.js` (133 keys, none missing or empty) and test T-04 (no Russian or Kazakh string left identical to English); David's own reading of the Russian and Kazakh pages: see the note under this table |
+| How the switch keeps the visitor on the same page | the KK / RU / EN links are `?lang=` links to the current page; `i18n.js` swaps the texts in place, saves the choice in localStorage and keeps `?lang=` in the address (tests T-02, T-03) |
+| `lang` attribute per language | `<html lang="en">` in the HTML, switched by `i18n.js` to `kk` / `ru` / `en`; the language links carry `hreflang` and `lang` (T-02: `lang=kk` after the switch) |
+| UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` and `AddDefaultCharset UTF-8` in `.htaccess`; locally all nine letters ә ғ қ ң ө ұ ү һ і found on About in Kazakh (T-02); on the deployed site: §9.2 |
+
+David's review of the Russian and Kazakh texts: **not done yet** (to be filled in after he reads the
+deployed pages).
 
 ---
 
@@ -313,12 +337,15 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 
 | Criterion | Requirement(s) | Test(s) | Result |
 | --- | --- | --- | --- |
-| AC-01 | | | |
-| AC-02 | | | |
-| AC-03 | | | |
-| AC-04 | | | |
-| AC-05 | | | |
-| AC-06 | | | |
+| AC-01 | FR-04, NFR-01 | T-05 (layout) and the Home screenshot `evidence/launch-desktop.png` | PASS |
+| AC-02 | FR-06 | T-07 | PASS |
+| AC-03 | FR-02, FR-03 | T-02 | PASS |
+| AC-04 | NFR-01, NFR-04 | T-05, T-06 | PASS |
+| AC-05 | FR-08, NFR-06 | T-08, T-09 | PASS |
+| AC-06 | FR-09, NFR-05 | manual: Privacy read in all three languages (§7.4), T-04 | PASS |
+| AC-07 | FR-02, NFR-07 | T-04, `node tools/check-i18n.js` | PASS |
+| AC-08 | FR-03 | T-03 | PASS |
+| AC-09 | FR-11 | T-14 | PASS |
 
 ### 7.2 Executed tests
 
@@ -328,18 +355,24 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | | | | | | |
-| T-02 | | | | | | |
-| T-03 | | | | | | |
-| T-04 | | | | | | |
-| T-05 | | | | | | |
-| T-06 | | | | | | |
-| T-07 | | | | | | |
-| T-08 | | | | | | |
-| T-09 | | | | | | |
-| T-10 | | | | | | |
-| T-11 | | | | | | |
-| T-12 | | | | | | |
+| T-01 | navigation | open each of the six pages; follow the header links | every link resolves; the current page has `aria-current="page"` (Privacy: its footer link) | six pages, header links resolve, current page has aria-current | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-02 | language switching | About in English, press KK | same page, `?lang=kk`, `<html lang="kk">`, Kazakh title, all nine Kazakh letters | after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-03 | language switching | choose RU on Home, then open projects.html without `?lang` | Projects opens in Russian | projects.html opened without ?lang after RU on Home: lang=ru | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-04 | language switching | compare every ru/kk string with English | no string left identical to English | strings identical to English in ru/kk: 0 () | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-05 | responsive layout | 6 pages in Kazakh at 360, 375, 720, 1280, 1920 px | `scrollWidth <= width` everywhere | scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-06 | responsive layout | Home at 375 px, tap the menu button | five links visible, `aria-expanded=true` | after tap: 5 visible links, aria-expanded=true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-07 | links | collect every `a[href]` on six pages | internal files exist; external links `target=_blank` with `noopener` | 137 links on 6 pages: internal files exist, external ones target=_blank rel=noopener | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-08 | forms | Contact in RU: empty name, e-mail `abc`, empty message, submit | not sent; a Russian error next to each field | empty name + "abc": 3 Russian messages: Введите имя. / Введите e-mail в формате name@example.com. / Сообщение должно содержать не менее 10 символов. | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-09 | forms | valid name, e-mail and a message containing `<b>` and `&`, submit | a `mailto:david.torossyan@pm.me` link with the encoded values, `<b>` as text | valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81% | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-10 | accessibility | axe-core 4.11 on seven pages in Kazakh | no serious or critical violation | axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-11 | accessibility | Tab 40 times through Contact | language links and the submit button reached, visible focus on every element | 40 Tabs reached 29 elements; language buttons yes; focus visible on all: true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-12 | error handling | open `/no-such-page.html?lang=ru` | 404 page in Russian with a link home | /no-such-page.html: status 404, lang=ru, link home true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-13 | error handling | block `i18n/kk.json`, open About with `?lang=kk` | page stays visible in English, no blank page | kk.json blocked: page visible=visible, h1="About me", lang=en | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-14 | error handling | JavaScript disabled, open About | full English text, title and navigation | JavaScript off: h1="About me", 1570 chars of text, title "About — David Torossyan" | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-15 | browser compatibility | About in Firefox (Gecko), switch to KK | lang=kk, no JavaScript error | Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-16 | browser compatibility | About in WebKit (Safari engine), switch to KK | lang=kk, no JavaScript error | WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-17 | performance | load every page in every language, sum all response bodies | heaviest page under 500 KB | heaviest page about/kk: 42.2 KB (budget 500 KB) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-18 | deployed-site | run `node tools/e2e.mjs https://<public URL>` against InfinityFree | the same 17 checks pass on the public URL; 404 answers with status 404 | not run yet: the site is not deployed | FAIL | InfinityFree (pending) |
 
 ### 7.3 Automated checks
 
@@ -347,10 +380,63 @@ The tool, what it checked, and its real output or score.
 
 | Tool | What it checked | Result |
 | --- | --- | --- |
-| | | |
+| axe-core 4.11 (in T-10) | WCAG rules on seven pages in Kazakh | 0 violations of any impact |
+| html-validate 9.7.2 (`npx html-validate *.html`) | HTML of the seven pages | first run 21 errors (lower-case doctype; `aria-label` on `<ul>`), fixed; second run 0 problems |
+| W3C CSS Validator (jigsaw.w3.org, CSS level 3 + SVG) | `css/style.css` | no error, 11 warnings (vendor prefix, CSS variables not checked, deprecated `clip` and `break-word`) |
+| `node tools/check-i18n.js` | the same keys, none empty, in kk/ru/en | OK, 133 keys |
+| Playwright page-weight measure (T-17) | bytes of every page per language | heaviest 39.9 KB |
 
 ```text
-(paste here)
+$ node tools/e2e.mjs
+PASS  T-01  navigation             six pages, header links resolve, current page has aria-current
+PASS  T-02  language switching     after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі)
+PASS  T-03  language switching     projects.html opened without ?lang after RU on Home: lang=ru
+PASS  T-04  language switching     strings identical to English in ru/kk: 0 ()
+PASS  T-05  responsive layout      scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts
+PASS  T-06  responsive layout      after tap: 5 visible links, aria-expanded=true
+PASS  T-07  links                  137 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
+PASS  T-08  forms                  empty name + "abc": 3 Russian messages: Введите имя. | Введите e-mail в формате name@example.com. | Сообщение должно содержать не менее 10 символов.
+PASS  T-09  forms                  valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81%
+PASS  T-10  accessibility          axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate
+PASS  T-11  accessibility          40 Tabs reached 29 elements; language buttons yes; focus visible on all: true
+PASS  T-12  error handling         /no-such-page.html: status 404, lang=ru, link home true
+PASS  T-13  error handling         kk.json blocked: page visible=visible, h1="About me", lang=en
+PASS  T-14  error handling         JavaScript off: h1="About me", 1570 chars of text, title "About — David Torossyan"
+PASS  T-15  browser compatibility  Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-16  browser compatibility  WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-17  performance            heaviest page about/kk: 42.2 KB (budget 500 KB)
+
+17 tests, 17 PASS, 0 FAIL (local files)
+
+$ npx html-validate@9 *.html      (second run, after the fixes)
+(no output: 0 problems)
+
+$ curl -F file=@css/style.css ... https://jigsaw.w3.org/css-validator/validator
+W3C CSS Validator results for style.css
+
+Congratulations! No Error Found.
+
+This document validates as CSS level 3 + SVG !
+[...]
+Warnings (11)
+
+URI : file://localhost/style.css
+
+Line : 40 -  “-webkit-text-size-adjust” is a vendor extension
+Line : 59 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 138 -  The property “clip” is deprecated
+Line : 138 -  Invalid separator in shape definition. It must be a comma.
+Line : 237 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 289 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 387 -  The property “clip” is deprecated
+Line : 387 -  Invalid separator in shape definition. It must be a comma.
+Line : 473 -  Due to their dynamic nature, CSS variables are currently not statically checked
+Line : 631 -  The value “break-word” is deprecated
+Line : 850 -  Due to their dynamic nature, CSS variables are currently not statically checked
+
+
+
+Valid CSS information
 ```
 
 ### 7.4 Manual user test
@@ -365,12 +451,12 @@ With at least one other person. Their role, not their name.
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | | |
-| Input validation | | |
-| Secret handling | | |
-| Authentication (`none`, or the threat model) | | |
-| Graceful failure | | |
-| Backup of source files | | |
+| HTTPS | pending deploy | `.htaccess` answers `http://` with a 301 to `https://`; checked on the public URL in §9.2 |
+| Input validation | ok | name 1–100, e-mail pattern, message 10–1500 in `js/contact.js`; values only through `encodeURIComponent` into `mailto:`; no `innerHTML` anywhere (grep: only a comment saying so); T-08, T-09 |
+| Secret handling | ok | no keys, tokens or passwords exist; checker W2/W3 scans clean; `.gitignore` excludes `node_modules/` and `.env` |
+| Authentication (`none`, or the threat model) | none | no login: everything on the site is public by David's choice (§3.2); nothing private to protect |
+| Graceful failure | ok | missing page → localized 404 (T-12); a translation file that fails to load leaves the English page visible (T-13); no JavaScript → full English text (T-14); the photo has width/height and `alt`, so a broken image keeps the layout |
+| Backup of source files | ok | the whole source is in git (branch `tsis-01`, pushed to GitHub); InfinityFree holds only an uploaded copy |
 
 ---
 

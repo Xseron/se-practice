@@ -3,6 +3,7 @@
  * - Validates in the browser, shows errors next to each field in the current language.
  * - Valid input opens a pre-filled mailto: link. User input reaches the URL only
  *   through encodeURIComponent and the page only through textContent (NFR-06).
+ * - The finished mailto: URL must be at most MAILTO_MAX characters (review finding 1).
  * - Without JavaScript the form falls back to native validation + mailto: action.
  */
 (() => {
@@ -12,6 +13,10 @@
   const NAME_MAX = 100;
   const MSG_MIN = 10;
   const MSG_MAX = 1500;
+  // Some mail handlers (classic Outlook via Windows) cut mailto: URLs at about 2 KB.
+  // A Cyrillic letter is 6 characters after encodeURIComponent, so the character
+  // limit alone does not keep the URL short; the final URL is checked too.
+  const MAILTO_MAX = 2000;
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   /** Translated text, or '' when the key is not available. */
@@ -191,6 +196,16 @@
       fields.email.input.value.trim(),
       fields.message.input.value.trim()
     );
+
+    if (url.length > MAILTO_MAX) {
+      fields.message.key = 'contact.errMsgEncoded';
+      renderField(fields.message);
+      statusKey = null;
+      renderStatus();
+      if (mailLink) mailLink.hidden = true;
+      fields.message.input.focus();
+      return;
+    }
 
     if (mailLink) {
       mailLink.href = url;

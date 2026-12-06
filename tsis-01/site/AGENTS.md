@@ -3,7 +3,7 @@
 ## Scope
 
 Static personal website of David Torossyan, hosted on InfinityFree (Apache, static files).
-You may edit: `*.html`, `css/style.css`, `js/*.js`, `i18n/*.json`, `.htaccess`, `tools/`,
+You may edit: `*.html`, `partials/*.html`, `css/style.css`, `js/*.js`, `i18n/*.json`, `.htaccess`, `tools/`,
 `README.md`, `AGENTS.md`.
 Out of scope: frameworks, build steps, package managers, server-side code (PHP), CDNs,
 web fonts, analytics, cookies.
@@ -42,12 +42,14 @@ There is no build and no dependency install. Node is used only for the checker.
   previews show the HTML). Mark it with `data-i18n="key"`; attributes with
   `data-i18n-attr="aria-label:key;alt:key"`.
 - **Page meta:** `<html lang="en" data-page="X">` uses `X.metaTitle` and `X.metaDesc`.
-- **Header/footer:** identical on every page; only `aria-current="page"` moves. When you
-  change one, change all seven pages. `404.html` uses absolute paths (`/css/...`, `/`).
+- **Header/footer:** edit `partials/header.html` or `partials/footer.html`, never the copies
+  between the `<!-- include:… -->` markers, then run `node tools/sync.mjs`
+  (`--check` must exit 0 before a commit). `404.html` gets absolute paths via `{{root}}`.
 - **Names:** proper names (David Torossyan, Gamma Technologies, JaiSite, project names, tech
   names) stay in Latin script in every language.
 - **Kazakh:** use the proper letters ә ғ қ ң ө ұ ү һ і, never Russian look-alikes.
-- **CSS:** one file, custom properties at the top, mobile breakpoint `max-width: 719.98px`.
+- **CSS:** one file, custom properties at the top, layout breakpoint `max-width: 719.98px`;
+  the menu button breakpoint is `max-width: 1079.98px` (also in `js/nav.js`).
   Keep contrast ≥ 4.5:1 for text, ≥ 3:1 for controls and the focus ring.
 - **External links:** `target="_blank" rel="noopener noreferrer"` plus the
   `common.newTab` screen-reader text.
@@ -56,6 +58,7 @@ There is no build and no dependency install. Node is used only for the checker.
 ## Acceptance criteria (check before you finish)
 
 - [ ] `node tools/check-i18n.js` exits 0.
+- [ ] `node tools/sync.mjs --check` exits 0.
 - [ ] All seven pages exist, link to each other (nav + footer Privacy) and mark the current
       page with `aria-current="page"`.
 - [ ] KK / RU / EN switch keeps the same page, updates `<html lang>`, title, meta description
@@ -63,7 +66,7 @@ There is no build and no dependency install. Node is used only for the checker.
 - [ ] `?lang=xx` with an unknown value is ignored.
 - [ ] With JavaScript disabled every page shows English text, title and navigation.
 - [ ] At 360, 375, 720, 1280, 1920 px: `document.documentElement.scrollWidth <= innerWidth`,
-      no clipped text; the menu button appears under 720 px and opens/closes with keyboard
+      no clipped text; the menu button appears under 1080 px and opens/closes with keyboard
       (Enter/Space, Escape).
 - [ ] Home at 1280×720: name, role (with KBTU) and photo visible without scrolling in all
       languages.

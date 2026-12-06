@@ -15,23 +15,26 @@ ErrorDocument 404 /404.html
 # --- No directory listings ---
 Options -Indexes
 
-<IfModule mod_rewrite.c>
-  RewriteEngine On
+# No <IfModule> wrapper: if mod_rewrite were missing, the host should fail
+# loudly (500) instead of silently serving the site without the HTTPS redirect.
+RewriteEngine On
 
-  # 301 http -> https.
-  # Both conditions must be true, so a proxy that terminates TLS
-  # (X-Forwarded-Proto: https) does not cause a redirect loop.
-  RewriteCond %{HTTPS} off
-  RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# 301 http -> https.
+# Both conditions must be true, so a proxy that terminates TLS
+# (X-Forwarded-Proto: https) does not cause a redirect loop.
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Repository-only files must not be served even if uploaded by mistake.
-  RewriteRule ^(tools|design|\.git)(/|$) - [R=404,L]
-  RewriteRule ^(README|AGENTS)\.md$ - [R=404,L]
-</IfModule>
+# Repository-only files must not be served even if uploaded by mistake.
+RewriteRule ^(tools|design|partials|node_modules|\.git)(/|$) - [R=404,L]
+RewriteRule ^(README|AGENTS|LICENSE)\.md$ - [R=404,L]
+RewriteRule ^(package(-lock)?\.json|\.gitignore)$ - [R=404,L]
 
 # --- Security headers (remove this block if the host answers 500) ---
 <IfModule mod_headers.c>
+  # HSTS: browsers use HTTPS for a year after the first secure visit.
+  Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "DENY"

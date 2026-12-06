@@ -1,0 +1,11 @@
+Test,Name,E-mail,Topic,Date,Start,Duration,Result,StartMin,EndMin
+T1,Ana Test,ana@example.com,Web development,2027-02-15,10:00,30,"Accepted: 2027-02-15 10:00-10:30, Web development",600,630
+T2,Eve Test,eve@example.com,Backend,2027-02-15,18:00,60,"Accepted: 2027-02-15 18:00-19:00, Backend",1080,1140
+T3,Bob Test,bob@example.com,Security,2027-02-15,18:30,60,The consultation must end by 19:00.,-1,-1
+T4,,ana2@example.com,Other,2027-02-16,11:00,30,Enter your name (2-60 characters).,-1,-1
+T5,Fay Test,fay@,Other,2027-02-16,11:00,30,Enter a valid e-mail address.,-1,-1
+T6,Cara Test,cara@example.com,Backend,2027-02-13,12:00,30,Choose a weekday (Monday-Friday).,-1,-1
+T7,Ana Test,ana@example.com,Web development,2027-02-15,10:00,30,This time is already taken.,-1,-1
+T9,Hal Test,hal@example.com,Backend,2026-01-05,12:00,30,The date is in the past.,-1,-1
+T10,Ivy Test,ivy@example.com,Other,2027-02-16,09:30,30,Consultations start at 10:00 or later.,-1,-1
+T11,Dan Test,dan@example.com,Other,2027-02-15,10:00,60,This time is already taken.,-1,-1

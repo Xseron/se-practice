@@ -17,7 +17,7 @@
 | Assistant (tool) | Claude Code v2.1.332: headless `claude -p --safe-mode --tools "" --no-session-persistence` for the analysis and plan exchanges; the agentic Claude Code session (VS Code) for the code, tests and report, at David's request (AI_USAGE.md) |
 | Assistant model | claude-opus-5-5 |
 | Starting point | starter |
-| Baseline commit | 19fb407 |
+| Baseline commit | 19fb407 (the starter files byte for byte, plus the `package-lock.json` written by `npm install`) |
 | Language (ts or js) | ts |
 | Vitest version | 3.2.7 |
 | Where I ran the tests | David's Windows 10 PC, Node.js v22.16.0, `npx vitest run` in `sis-04/app` |

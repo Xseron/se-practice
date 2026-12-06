@@ -1,0 +1,188 @@
+Read-only question, answer in text only. Do not invent test results.
+
+In the Nuxt 3 component below, the projects are split into three categories with three separate filters (lines 8-10), and the "products" and "community" cards repeat most of their markup (lines 64-115 and 123-145). I am deciding whether a design pattern is justified here, specifically Strategy (one rendering/behaviour strategy per category) or Adapter. Constraints: at most one focused refactoring, and only if it makes the code simpler to change, not just longer. There are exactly three categories, fixed in data/projects.ts.
+
+1. Is Strategy or Adapter warranted for this problem? Answer yes or no first, then why, in at most 150 words.
+2. If not, what is the smallest change (if any) that would reduce the duplication, and what would it cost?
+3. Name one thing that would make you change your answer.
+
+===== components/ProjectsSection.vue =====
+     1	<script setup lang="ts">
+     2	import { projects } from '~/data/projects'
+     3	import { useDecryptEffect } from '~/composables/useDecryptEffect'
+     4	
+     5	const { t } = useI18n()
+     6	const { scramble, reset } = useDecryptEffect()
+     7	
+     8	const securityProjects = projects.filter((p) => p.category === 'security')
+     9	const productProjects = projects.filter((p) => p.category === 'products')
+    10	const communityProjects = projects.filter((p) => p.category === 'community')
+    11	
+    12	const statusI18nKey: Record<string, string> = {
+    13	  production: 'projects.status.production',
+    14	  beta: 'projects.status.beta',
+    15	  'open-source': 'projects.status.open_source',
+    16	}
+    17	
+    18	function onSecurityEnter(e: Event) {
+    19	  const card = e.currentTarget as HTMLElement
+    20	  const desc = card.querySelector('[data-decrypt]') as HTMLElement
+    21	  if (desc) scramble(desc)
+    22	}
+    23	
+    24	function onSecurityLeave(e: Event) {
+    25	  const card = e.currentTarget as HTMLElement
+    26	  const desc = card.querySelector('[data-decrypt]') as HTMLElement
+    27	  if (desc) reset(desc)
+    28	}
+    29	</script>
+    30	
+    31	<template>
+    32	  <section id="projects" class="py-10 md:py-14 px-6">
+    33	    <div class="max-w-5xl mx-auto">
+    34	      <span class="section-label">{{ t('projects.label') }}</span>
+    35	
+    36	      <!-- Security & Cryptography - decrypt effect -->
+    37	      <div class="mt-8 reveal">
+    38	        <h3 class="font-grotesk font-bold text-lg text-white/70 mb-4">{{ t('projects.security_title') }}</h3>
+    39	        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    40	          <div
+    41	            v-for="project in securityProjects"
+    42	            :key="project.id"
+    43	            class="p-4 rounded-lg border border-nda-card-border bg-nda-card-bg opacity-80 cursor-default transition-opacity hover:opacity-100"
+    44	            @mouseenter="onSecurityEnter"
+    45	            @mouseleave="onSecurityLeave"
+    46	          >
+    47	            <div class="flex items-center gap-2 mb-2">
+    48	              <span class="tag text-nda-badge text-xs">NDA</span>
+    49	              <span class="tag text-xs">{{ t(statusI18nKey[project.status]) }}</span>
+    50	            </div>
+    51	            <h4 class="font-grotesk font-semibold text-white/90 text-sm">{{ t(`projects.items.${project.i18nKey}.name`) }}</h4>
+    52	            <p data-decrypt class="font-mono text-text-muted text-xs mt-2 leading-relaxed">{{ t(`projects.items.${project.i18nKey}.description`) }}</p>
+    53	            <div class="flex flex-wrap gap-1.5 mt-3">
+    54	              <span v-for="tag in project.tags" :key="tag" class="tag text-xs px-2 py-0.5 border border-border-custom rounded">{{ tag }}</span>
+    55	            </div>
+    56	          </div>
+    57	        </div>
+    58	      </div>
+    59	
+    60	      <!-- Products -->
+    61	      <div class="mt-10 pt-10 border-t border-border-custom reveal">
+    62	        <h3 class="font-grotesk font-bold text-lg text-white mb-4">{{ t('projects.products_title') }}</h3>
+    63	        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    64	          <component
+    65	            :is="project.url ? 'a' : 'div'"
+    66	            v-for="project in productProjects"
+    67	            :key="project.id"
+    68	            :href="project.url"
+    69	            :target="project.url ? '_blank' : undefined"
+    70	            :rel="project.url ? 'noopener noreferrer' : undefined"
+    71	            class="rounded-lg border border-border-custom card-hover flex flex-col overflow-hidden"
+    72	          >
+    73	            <!-- Project screenshot with fade -->
+    74	            <div v-if="project.image" class="relative">
+    75	              <img
+    76	                :src="project.image"
+    77	                :alt="t(`projects.items.${project.i18nKey}.name`)"
+    78	                class="w-full h-40 object-cover object-center"
+    79	                loading="lazy"
+    80	              />
+    81	              <div class="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-bg-primary to-transparent" />
+    82	            </div>
+    83	            <div class="p-4 flex flex-col flex-1">
+    84	              <div class="flex items-center justify-between mb-2">
+    85	                <div class="flex items-center gap-2">
+    86	                  <h4 class="font-grotesk font-semibold text-white text-sm">{{ t(`projects.items.${project.i18nKey}.name`) }}</h4>
+    87	                  <!-- Cashually mascot -->
+    88	                  <img
+    89	                    v-if="project.id === 'cashually'"
+    90	                    src="/images/projects/cashually_logo.webp"
+    91	                    alt="Cashually mascot"
+    92	                    class="w-5 h-5 rounded-full"
+    93	                  />
+    94	                </div>
+    95	                <div class="flex items-center gap-2">
+    96	                  <a
+    97	                    v-if="project.instagram"
+    98	                    :href="project.instagram"
+    99	                    target="_blank"
+   100	                    rel="noopener noreferrer"
+   101	                    class="flex items-center gap-1 px-2 py-1 rounded border border-border-custom text-text-muted hover:text-accent hover:border-accent transition-colors"
+   102	                    @click.stop
+   103	                  >
+   104	                    <Icon name="mdi:instagram" class="w-3.5 h-3.5" />
+   105	                    <span class="text-xs font-mono">IG</span>
+   106	                  </a>
+   107	                  <span class="tag text-xs text-accent">{{ t(statusI18nKey[project.status]) }}</span>
+   108	                </div>
+   109	              </div>
+   110	              <p class="font-grotesk text-text-muted text-xs leading-relaxed flex-1">{{ t(`projects.items.${project.i18nKey}.description`) }}</p>
+   111	              <div class="flex flex-wrap gap-1.5 mt-3">
+   112	                <span v-for="tag in project.tags" :key="tag" class="tag text-xs px-2 py-0.5 border border-border-custom rounded">{{ tag }}</span>
+   113	              </div>
+   114	            </div>
+   115	          </component>
+   116	        </div>
+   117	      </div>
+   118	
+   119	      <!-- Community -->
+   120	      <div class="mt-10 pt-10 border-t border-border-custom reveal">
+   121	        <h3 class="font-grotesk font-bold text-lg text-white mb-4">{{ t('projects.community_title') }}</h3>
+   122	        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+   123	          <a
+   124	            v-for="project in communityProjects"
+   125	            :key="project.id"
+   126	            :href="project.url"
+   127	            target="_blank"
+   128	            rel="noopener noreferrer"
+   129	            class="rounded-lg border border-border-custom card-hover flex flex-col overflow-hidden"
+   130	          >
+   131	            <div v-if="project.image" class="relative">
+   132	              <img
+   133	                :src="project.image"
+   134	                :alt="t(`projects.items.${project.i18nKey}.name`)"
+   135	                class="w-full h-32 object-cover object-center"
+   136	                loading="lazy"
+   137	              />
+   138	              <div class="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-bg-primary to-transparent" />
+   139	            </div>
+   140	            <div class="p-4">
+   141	              <h4 class="font-grotesk font-semibold text-white text-sm">{{ t(`projects.items.${project.i18nKey}.name`) }}</h4>
+   142	              <p class="font-grotesk text-text-muted text-xs mt-2 leading-relaxed">{{ t(`projects.items.${project.i18nKey}.description`) }}</p>
+   143	              <span v-if="project.url" class="tag text-xs text-accent mt-2 inline-block">{{ project.url.replace('https://', '') }}</span>
+   144	            </div>
+   145	          </a>
+   146	        </div>
+   147	      </div>
+   148	    </div>
+   149	  </section>
+   150	</template>
+
+===== data/projects.ts =====
+     1	export type ProjectCategory = 'security' | 'products' | 'community'
+     2	export type ProjectStatus = 'production' | 'beta' | 'open-source'
+     3	
+     4	export interface Project {
+     5	  id: string
+     6	  i18nKey: string
+     7	  category: ProjectCategory
+     8	  tags: string[]
+     9	  status: ProjectStatus
+    10	  nda: boolean
+    11	  url?: string
+    12	  image?: string
+    13	  instagram?: string
+    14	}
+    15	
+    16	export const projects: Project[] = [
+    17	  { id: 'pkcs11', i18nKey: 'pkcs11', category: 'security', tags: ['Go', 'CGO', 'HSM'], status: 'production', nda: true },
+    18	  { id: 'fido2', i18nKey: 'fido2', category: 'security', tags: ['Java', 'WebAuthn'], status: 'production', nda: true },
+    19	  { id: 'vpn', i18nKey: 'vpn', category: 'security', tags: ['Go'], status: 'production', nda: true },
+    20	  { id: 'cashually', i18nKey: 'cashually', category: 'products', tags: ['Next.js', 'iOS'], status: 'beta', nda: false, url: 'https://cashually.site', image: '/images/projects/cashually.png', instagram: 'https://www.instagram.com/cashually.app/' },
+    21	  { id: 'mochiron-auction', i18nKey: 'mochiron_auction', category: 'products', tags: ['Nuxt.js'], status: 'production', nda: false, url: 'https://mochironauction.com', image: '/images/projects/mochironauction.png' },
+    22	  { id: 'mochiron-cars', i18nKey: 'mochiron_cars', category: 'products', tags: ['Next.js', 'Directus'], status: 'production', nda: false, image: '/images/projects/mochironcars.png' },
+    23	  { id: 'jaisite', i18nKey: 'jaisite', category: 'products', tags: ['Next.js'], status: 'open-source', nda: false, url: 'https://jai-site.kz' },
+    24	  { id: 'analizy', i18nKey: 'analizy', category: 'products', tags: ['Django'], status: 'production', nda: false, image: '/images/projects/analizy.png' },
+    25	  { id: 'almacup', i18nKey: 'almacup', category: 'community', tags: [], status: 'production', nda: false, url: 'https://almacup.kz', image: '/images/projects/almacup.png' },
+    26	  { id: 'nairi', i18nKey: 'nairi', category: 'community', tags: [], status: 'production', nda: false, url: 'https://nairi.kz', image: '/images/projects/nairi.png' },
+    27	]

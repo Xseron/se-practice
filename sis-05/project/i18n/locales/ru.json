@@ -1,0 +1,72 @@
+{
+  "nav": {
+    "about": "Обо мне",
+    "projects": "Проекты",
+    "experience": "Опыт",
+    "blog": "Блог",
+    "contact": "Контакт"
+  },
+  "hero": {
+    "eyebrow": "BLOCKCHAIN & CYBERSECURITY",
+    "title": "Пишу криптографию, которая работает в проде",
+    "subtitle": "19 лет. Golang-разработчик в Gamma Technologies - PKCS#11, FIDO2, VPN. Параллельно строю продукты через JaiSite. Студент KBTU, Computer Software Engineering.",
+    "btn_telegram": "Telegram",
+    "btn_github": "GitHub",
+    "btn_projects": "Projects ↓"
+  },
+  "about": {
+    "label": "ABOUT",
+    "text": "Мне 19, и я пишу код, от которого зависит безопасность продакшн-систем. Сейчас - криптографические библиотеки и VPN-инфраструктура в Gamma Technologies. Параллельно строю продукты через JaiSite и запускаю Cashually.\n\nНачал фрилансить в 15, стал CTO стартапа в 16. Go, C, Python, Docker - не скиллы из резюме, а инструменты, которыми я решаю задачи каждый день. Учусь в KBTU, живу в Алматы.",
+    "stat_projects": "проектов в проде",
+    "stat_years": "года в разработке",
+    "stat_nda": "криптосистемы под NDA",
+    "stat_age": "лет"
+  },
+  "projects": {
+    "label": "PROJECTS",
+    "security_title": "Security & Cryptography",
+    "products_title": "Products",
+    "community_title": "Community",
+    "status": {
+      "production": "Production",
+      "beta": "Beta",
+      "open_source": "Open Source"
+    },
+    "items": {
+      "pkcs11": { "name": "PKCS#11 Library", "description": "Криптографическая библиотека для работы с HSM - безопасное хранение ключей и криптооперации через стандартизированный интерфейс." },
+      "fido2": { "name": "FIDO2 WebAuthn", "description": "Беспарольная аутентификация по стандарту FIDO2/WebAuthn для JavaSim-платформы - вход по биометрии и аппаратным ключам." },
+      "vpn": { "name": "VPN Load Balancer", "description": "Балансировщик нагрузки VPN-серверов - распределение трафика и отказоустойчивость для масштабируемой VPN-инфраструктуры." },
+      "cashually": { "name": "Cashually", "description": "Финансы для тех, кто устал. Выгружаешь выписку из Kaspi, Freedom или Forte - получаешь автоаналитику, бюджеты, прогнозы и мультивалюту." },
+      "mochiron_auction": { "name": "Mochiron Auction", "description": "Агрегатор авто-аукционов Copart и IAAI. Поиск, CARFAX, калькулятор доставки и логистика в 13+ стран." },
+      "mochiron_cars": { "name": "Mochiron Cars", "description": "Платформа продажи автомобилей с каталогом, фильтрами и CMS для управления контентом." },
+      "jaisite": { "name": "JaiSite", "description": "Конструктор link-in-bio страниц. Простой способ собрать все ссылки в одном месте." },
+      "analizy": { "name": "Анализы Просто", "description": "Упрощённый заказ медицинских анализов - выбираешь анализ, оформляешь через API Invitro." },
+      "almacup": { "name": "Alma Cup", "description": "Платформа спортивных турниров между университетами Казахстана." },
+      "nairi": { "name": "Наири", "description": "Сайт Ассоциации армянских культурных центров Республики Казахстан." }
+    }
+  },
+  "experience": {
+    "label": "EXPERIENCE",
+    "items": {
+      "gamma": "Криптобиблиотеки, VPN-инфраструктура и HSM-интеграции - код, на котором держится безопасность",
+      "jaisite": "Веб-сайты, мобильные приложения, SEO-продвижение, контекстная реклама и Telegram-боты - полный цикл",
+      "rfmsh": "Оцифровал школьные процессы и основал программистское сообщество MPD",
+      "myextra": "Строил платформу внеклассных активностей в 16 лет",
+      "quantasoil": "Стартап-опыт: от идеи до питча, управление финансами"
+    },
+    "early_start": "Early Start"
+  },
+  "blog": {
+    "label": "BLOG",
+    "description": "Разбираю криптографию, блокчейн и InfoSec - от теории до рабочего кода",
+    "read_more": "Все статьи →"
+  },
+  "cta": {
+    "heading": "Давайте работать вместе",
+    "line1": "Blockchain, cybersecurity, криптография - мой основной фокус.",
+    "line2": "Веб-сайты, мобильные приложения, SEO и Telegram-боты - через JaiSite.",
+    "button": "Написать в Telegram"
+  },
+  "footer": { "copyright": "© 2026 David Torossyan" },
+  "error": { "title": "Страница не найдена", "back": "На главную" }
+}

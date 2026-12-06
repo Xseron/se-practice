@@ -636,7 +636,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| L15 | The reflection (§10) must be written by David in his own words; it is not complete at the time of this run. |
+| L15 | The reflection (§10) is David's own words, dictated in Russian; it is shorter than the 400-word minimum. David chose to submit it as it is rather than have the assistant extend it. |
 
 ---
 
@@ -650,3 +650,5 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      lang/kk.json, ru.json and en.json made ..." -->
 
 <!-- Write your reflection below this line -->
+
+Я просмотрел код, особенно код сайта. Во-первых, переменные названы плохо, цвета прописаны в коде. Потом JS-код просто ужасный, спагетти-код какой-то нереальный. Потом дизайн очень хреново делает, всё по шаблону как будто бы. Переехал на VPS, потому что у меня есть свой VPS. Оставил HSM, потому что это не по NDA. Дальше подобрал и подключил бы скилы Claude.

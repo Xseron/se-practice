@@ -130,7 +130,8 @@ page.on('pageerror', (e) => errors.push(String(e)));
   let bad = [], total = 0;
   for (const p of [...PAGES, '404']) {
     await page.goto(`${BASE}/${p}.html?lang=kk`); await settle(page);
-    await page.addScriptTag({ content: axe });
+    // evaluate, not addScriptTag: the live site's CSP (script-src 'self') blocks inline script tags.
+    await page.evaluate(axe);
     const r = await page.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length })));
     total += r.length;
     for (const v of r) if (v.impact === 'serious' || v.impact === 'critical') bad.push(`${p}: ${v.id} (${v.impact}, ${v.n})`);

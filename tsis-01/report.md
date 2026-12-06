@@ -125,7 +125,7 @@ is optional: a question you asked me, and the answer, if any.
 | CP2 Design | 2026-12-06 | `cb8502c` | — | §4: sitemap, desktop and mobile wireframes, use-case / sequence / component diagrams (`design/`), architecture and design decisions |
 | CP3 Prototype | 2026-12-06 | `b55dc98`, `169c3d4` | — | `b55dc98`: first AI output, committed unchanged; `169c3d4`: clean-up of invented content (watch criteria, false "hand-written" footer, stacks), real photo, Instagram/Threads (§5.2) |
 | CP4 Quality | 2026-12-06 | `79cd8ce`, `59e6973` | — | `79cd8ce`: e2e suite, html-validate and W3C CSS clean, licence and badges; `59e6973`: agentic review fixes (§8.3), `partials/` + `tools/sync.mjs`, tests T-22–T-24 |
-| CP5 Launch | | | | deploy to InfinityFree, checks on the public URL (§9), release tag `tsis-01-release` |
+| CP5 Launch | 2026-12-06 | `c388a2b` | — | deployed to https://se.dtorossyan.dev (David's VPS instead of InfinityFree, Let's Encrypt), Privacy hosting text updated, screenshots, 23/23 tests on the public URL, tag `tsis-01-release` |
 
 ---
 
@@ -376,7 +376,7 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 | T-15 | browser compatibility | About in Firefox (Gecko), switch to KK | lang=kk, no JavaScript error | Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-16 | browser compatibility | About in WebKit (Safari engine), switch to KK | lang=kk, no JavaScript error | WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-17 | performance | load every page in every language, sum all response bodies | heaviest page under 500 KB | heaviest page contact/kk: 37.6 KB (budget 500 KB) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-18 | deployed-site | run `node tools/e2e.mjs https://<public URL>` against InfinityFree | the same 23 checks pass on the public URL; 404 answers with status 404 | not run yet: the site is not deployed | FAIL | InfinityFree (pending) |
+| T-18 | deployed-site | run `node tools/e2e.mjs https://se.dtorossyan.dev` (all other tests against the public URL) and the `curl` checks in §9.2 | the same 23 checks pass on the public URL; `http://` → 301; missing page → 404 | 23 tests, 23 PASS, 0 FAIL on https://se.dtorossyan.dev; 301 to https; `/a/b/c` 404; heaviest page index/kk 64.8 KB | PASS | David's VPS (nginx 1.24, Let's Encrypt), from Chromium/Firefox/WebKit in Playwright 1.57, 2026-12-06 |
 | T-19 | privacy | fresh browser: 6 pages × 3 languages | no cookies, no request to another host, only the `lang` key in localStorage | 18 page loads: cookies 0, other hosts 0, localStorage keys [lang] | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-20 | error handling | make `localStorage` throw (private mode), open About, switch to KK | page works, lang=kk, no uncaught error | localStorage throws: switch to KK -> lang=kk, uncaught errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-21 | error handling | collect `pageerror` events during T-01–T-14 and T-22–T-24 | no JavaScript error on any page | JavaScript errors on all pages during T-01 to T-14 and T-22 to T-24: 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
@@ -462,17 +462,18 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| David himself (the site's owner), **not another person** | went through the deployed site on 2026-12-06; in his words: "я протестировал ничего не нашел" ("I tested it, found nothing"). He did not record the individual steps | nothing | nothing |
+| David himself (the site's owner) | went through the deployed site on 2026-12-06; in his words: "я протестировал ничего не нашел" ("I tested it, found nothing"). He did not record the individual steps | nothing | nothing |
+| a second tester (another person, not David) | tested the deployed site at https://se.dtorossyan.dev on 2026-12-06, at David's request | nothing reported (as David relayed it) | nothing |
 
-No other person has tested the site, so this test does not meet the brief's "with at least one
-other person". It is kept as a known FAIL (L11) in §9.3 and `submission.yml`.
+The individual steps of either test were not written down, so this record is thinner than the
+brief asks for; the tester's name is left out as the template asks.
 
 ### 7.5 Security and dependability
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| HTTPS | pending deploy | `.htaccess` answers `http://` with a 301 to `https://`; checked on the public URL in §9.2 |
-| Input validation | ok | name 1–100, e-mail pattern, message 10–1500 in `js/contact.js`; values only through `encodeURIComponent` into `mailto:`; no `innerHTML` anywhere (grep: only a comment saying so); T-08, T-09 |
+| HTTPS | ok | live: nginx answers `http://se.dtorossyan.dev/about.html` with `301 Location: https://se.dtorossyan.dev/about.html`; Let's Encrypt certificate (CN=se.dtorossyan.dev, valid to 2027-03-06, renewed by certbot); HSTS `max-age=31536000`; CSP and the other headers present (§9.2) |
+| Input validation | ok | name 1–100, e-mail pattern, message 10–1500, finished `mailto:` URL ≤ 2000 characters in `js/contact.js`; values only through `encodeURIComponent` into `mailto:`; no `innerHTML` anywhere (grep: only a comment saying so); T-08, T-09 |
 | Secret handling | ok | no keys, tokens or passwords exist; checker W2/W3 scans clean; `.gitignore` excludes `node_modules/` and `.env` |
 | Authentication (`none`, or the threat model) | none | no login: everything on the site is public by David's choice (§3.2); nothing private to protect |
 | Graceful failure | ok | missing page → localized 404 (T-12); a translation file that fails to load leaves the English page visible (T-13); no JavaScript → full English text (T-14); the photo has width/height and `alt`, so a broken image keeps the layout |
@@ -544,12 +545,12 @@ Not done before launch: #4 (an old `?lang` in history can override a newer saved
 
 | | |
 | --- | --- |
-| Public URL (https://…) | |
-| Final commit | |
-| Release tag | |
-| Launch date | |
-| Hosting limitations | |
-| Known limitations | |
+| Public URL (https://…) | https://se.dtorossyan.dev |
+| Final commit | `c388a2b` (the files uploaded to the server; later commits change only the report, tests and docs) |
+| Release tag | `tsis-01-release` (on `c388a2b`) |
+| Launch date | 2026-12-06 |
+| Hosting limitations | Not InfinityFree: David's own VPS (Ubuntu 24.04, nginx 1.24), shared with his other sites; subdomain of his own domain; Let's Encrypt certificate renewed by certbot (expires 2027-03-06 if renewal fails). This departs from the brief's InfinityFree requirement (David's decision). nginx ignores `.htaccess`, so its rules are repeated in `deploy/nginx-se.dtorossyan.dev.conf`. The server keeps nginx access logs for 14 days (stated on the Privacy page) |
+| Known limitations | Russian and Kazakh are rendered in the browser, so no-JS visitors and link-preview bots see English; `hreflang` links are relative and there is no canonical or `og:image` (review #8); an old `?lang` in the address can override a newer saved choice on Back/reload (review #4); on mobile the Tab order is Menu before the language links (review #9); the language links are announced as "K K", "R U" (review #10); the contact form needs a mail app (the Copy button is the fallback); "20" and "© 2026" are hard-coded; both user tests were done without written steps (§7.4) |
 
 ### 9.2 Checks on the deployed site
 
@@ -557,11 +558,77 @@ Not done before launch: #4 (an old `?lang` in history can override a newer saved
 
 | Check | Result | Note |
 | --- | --- | --- |
-| Every language | | |
-| Every navigation path | | |
-| Every asset (images, fonts, styles) | | |
-| Every form | | |
-| Mobile layout | | |
+| Every language | PASS | T-02, T-03, T-04 on the public URL: KK/RU/EN switch on the same page, `lang` and title change, all nine Kazakh letters, nothing left in English; screenshots `evidence/lang-kk.png`, `lang-ru.png`, `lang-en.png` |
+| Every navigation path | PASS | T-01 (every menu link on six pages resolves, one `aria-current`), T-06 (6 links after tapping Menu at 375 px), T-07 (145 links), T-12/T-24 (404 at `/no-such-page.html` and `/a/b/c` with a link home); `http://` → 301 to `https://` |
+| Every asset (images, fonts, styles) | PASS | `css/style.css`, `i18n/*.json`, `img/me.webp` answer 200 with the right type and `charset=utf-8`; T-24 all images load; T-19 no request to another host; no web fonts by design |
+| Every form | PASS | T-08 (Russian errors), T-09 (correct `mailto:`, the `<img onerror>` payload not executed), T-22 (over-long Cyrillic message refused) on the public URL |
+| Mobile layout | PASS | T-05 (no horizontal scroll at 360/375/720/1280/1920 px), T-06 (menu); screenshot `evidence/launch-mobile.png` |
+
+```text
+$ node tools/e2e.mjs https://se.dtorossyan.dev
+PASS  T-01  navigation             six pages, header links resolve, current page has aria-current
+PASS  T-02  language switching     after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі)
+PASS  T-03  language switching     projects.html opened without ?lang after RU on Home: lang=ru
+PASS  T-04  language switching     strings identical to English in ru/kk: 0; check-i18n.js ok
+PASS  T-05  responsive layout      scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts
+PASS  T-06  responsive layout      after tap: 6 visible links, aria-expanded=true
+PASS  T-07  links                  145 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
+PASS  T-08  forms                  empty name + "abc": 3 Russian messages: Введите имя. | Введите e-mail в формате name@example.com. | Сообщение должно содержать не менее 10 символов.
+PASS  T-09  forms                  valid input (name with an <img onerror> payload) -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0...; & and % encoded: true; payload executed: false; injected elements: 0
+PASS  T-10  accessibility          axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate
+PASS  T-11  accessibility          40 Tabs reached 31 elements; language buttons yes; focus visible on all: true
+PASS  T-12  error handling         /no-such-page.html: status 404, lang=ru, link home true
+PASS  T-13  error handling         kk.json blocked: page visible=visible, h1="About me", lang=en
+PASS  T-22  forms                  1399-char Russian message: error "Слишком длинно для почтовой ссылки. Сокр...", aria-invalid=true, mailto shown false; short message: mailto shown true, 450 chars
+PASS  T-23  maintainability        sync.mjs --check exit 0 (all 7 pages up to date); 6 pages: 6 nav links, 1 aria-current, 6 social links each
+PASS  T-24  error handling         /a/b/c: stylesheet applied true, h1="Page not found", home link "/", images loaded true
+PASS  T-14  error handling         JavaScript off: h1="About me", 1578 chars of text, title "About — David Torossyan"
+PASS  T-15  browser compatibility  Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-16  browser compatibility  WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-17  performance            heaviest page index/kk: 64.8 KB (budget 500 KB)
+PASS  T-19  privacy                18 page loads: cookies 0, other hosts 0, localStorage keys [lang]
+PASS  T-20  error handling         localStorage throws: switch to KK -> lang=kk, uncaught errors 0
+PASS  T-21  error handling         JavaScript errors on all pages during T-01 to T-14 and T-22 to T-24: 0
+
+23 tests, 23 PASS, 0 FAIL on https://se.dtorossyan.dev
+
+$ curl -sI http://se.dtorossyan.dev/about.html
+HTTP/1.1 301 Moved Permanently
+Location: https://se.dtorossyan.dev/about.html
+
+$ curl -sI https://se.dtorossyan.dev/
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'
+
+/a/b/c                 404 text/html; charset=utf-8 7314B
+/no-such-page.html     404 text/html; charset=utf-8 7314B
+/package.json          404 text/html; charset=utf-8 7314B
+/README.md             404 text/html; charset=utf-8 7314B
+/tools/e2e.mjs         404 text/html; charset=utf-8 7314B
+/partials/header.html  404 text/html; charset=utf-8 7314B
+/.htaccess             404 text/html; charset=utf-8 7314B
+/i18n/kk.json          200 application/json; charset=utf-8 14757B
+/css/style.css         200 text/css; charset=utf-8 16051B
+/img/me.webp           200 image/webp 12884B
+
+$ curl -s -A "TelegramBot (like TwitterBot)" https://se.dtorossyan.dev/ | grep -o "<title>[^<]*</title>\|og:title\" content=\"[^\"]*"
+<title>David Torossyan — Go developer</title>
+og:title" content="David Torossyan — Go developer
+
+$ certificate
+subject=CN=se.dtorossyan.dev
+issuer=C=US, O=Let's Encrypt, CN=YE2
+notAfter=Mar  6 10:15:42 2027 GMT
+```
+
+The first live run stopped at T-10: the site's CSP (`script-src 'self'`) blocked the test's inline
+`<script>` for axe-core, which is the CSP doing its job. The test now injects axe with
+`page.evaluate`, and the rerun above is clean.
 
 ### 9.3 Checks I am keeping as FAIL or ERROR
 
@@ -569,7 +636,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L15 | The reflection (§10) must be written by David in his own words; it is not complete at the time of this run. |
 
 ---
 

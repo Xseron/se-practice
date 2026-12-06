@@ -16,7 +16,7 @@ grader find your answers by them. You can add rows to any table, but never remov
 | Starting point (`week-11`, `week-10`, `week-08` or `new`) | `new` |
 | Baseline commit — Part 1, step 5 | `fad9dcd` |
 | Code-based stack (language, framework, test runner) | plain HTML + JavaScript (classic `<script>` files, no framework, no build step), tests with Node 22's built-in `node:test` |
-| Low-code builder | LibreOffice Calc 24 (spreadsheet with cell formulas, data-validation lists, no macros), free and open source |
+| Low-code builder | LibreOffice Calc 26.2.5.2 (spreadsheet with cell formulas, a data-validation list, no macros), free and open source |
 | Assistant (tool) | Claude Code: headless `claude -p` with tools disabled for the two deck prompts; an agentic Claude Code session (VS Code) for everything else — see `AI_USAGE.md` |
 | Its exact model (with its version, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5), Claude Code v2.1.332 |
 | Where the code build ran (Bolt.new / my computer / Codespace) | my computer (Windows 10, Node 22.16.0); the page opened in Playwright's Chromium |
@@ -235,7 +235,7 @@ sideways scroll. Nothing had to change: the form is a one-column grid with a 640
 
 | | |
 | --- | --- |
-| Builder | LibreOffice Calc 24 (desktop spreadsheet): cell formulas, a data-validation list, two sheets; no macros, no Basic |
+| Builder | LibreOffice Calc 26.2.5.2 (desktop spreadsheet): cell formulas, a data-validation list, two sheets; no macros, no Basic |
 | Plan (must be a free one: say so) | free: LibreOffice is free and open-source software (MPL 2.0), no account and no plan at all |
 | Built-in AI used (`no`, or `yes` and for what) | no (Calc has none). The formulas were written by the agentic Claude Code session, see 5.4 |
 | Export (what is in `lowcode/`) | `smart-campus-lowcode.ods` (the workbook itself, open format), `formulas.txt` (every cell's content and formula, dumped from the workbook), `build_and_run.py` (the script that built it through LibreOffice's UNO API and ran T1–T8) |
@@ -276,9 +276,9 @@ One row per requirement it could not meet, and what you did instead. If it met t
 | Requirement | What I did instead |
 | --- | --- |
 | a time picker for `start` / `now` | none in a cell; a time typed into a normal cell turns into a number, so the cells are text and a `REGEX` checks `HH:MM` |
-| naming the overlapping booking for any number of bookings | `overlapCount` (`SUMPRODUCT`) scales to any rows, but `overlapWith` (`E8`) is an `IF` written for exactly two rows; a third booking needs that formula edited |
+| more bookings than B1 and B2 | not met: `overlapCount` (`E7`) reads the fixed ranges `Bookings.D2:E3` and `overlapWith` (`E8`) is an `IF` for exactly two rows. My first version of this row said `E7` "scales to any rows"; that was wrong (§9.3: a third booking in row 4 is ignored and the overlap comes back `available`). Left as is, because the contract has two bookings; listed as defects in §7.2 |
 | automated tests that run on every change | a spreadsheet has no test runner; T1–T8 were run by `build_and_run.py`, which sets the input cells and reads the formula results |
-| the one unresolved defect (§7.2) | `overlapWith` assumes exactly two bookings; with a third row it can name the wrong booking. Left as is: the contract has two |
+| the unresolved defects (§7.2) | four, all found in §9.3 or by its checks: (1) `E7` ignores a booking added below row 3, (2) `E8` names only B1 or B2, (3) an empty `roomBlocked` cell (or any text the API writes past the list) counts as not blocked: fail-open, (4) a 400-digit duration gives `Err:502` in `B9:B11` instead of `invalid_time`. Not fixed: none of them changes T1–T8 |
 | a page a student opens in a browser | it is a file opened in LibreOffice; sharing it means sending the file | |
 
 ### 5.4 Incomplete, mocked or simulated
@@ -345,7 +345,7 @@ T1–T8 run (testing is inside that script, so 0), debugging under a minute.
 | | Code-based | Low-code |
 | --- | --- | --- |
 | Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
-| Unresolved defects (a number) | 0 | 1 |
+| Unresolved defects (a number) | 0 | 4 |
 
 ### 7.3 Review, export and version control
 
@@ -374,7 +374,7 @@ T1–T8 run (testing is inside that script, so 0), debugging under a minute.
 
 | Area | What I inspected or tried | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- | --- |
-| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration; read how the message is written | ok | ok | code: all three → `invalid_time`; the message is set with `textContent` (`ui.js`), and after the XSS input `#result` contained 0 `<img>` elements. Calc: all three → `invalid_time`; a cell shows text, never renders HTML |
+| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration; read how the message is written; after §9.3 also an empty `roomBlocked` and a 400-digit duration | ok | issue | code: all three → `invalid_time`; the message is set with `textContent` (`ui.js`), and after the XSS input `#result` contained 0 `<img>` elements. Calc: all three → `invalid_time`, and a cell shows text, never HTML; but an empty `roomBlocked` returns `available` (fail-open) and a 400-digit duration returns `Err:502` instead of a message (§9.3) |
 | Permissions and public sharing | where each build lives and who can open it | ok | ok | code: a static page in my repo, no server, no login; the repo itself is the only sharing. Calc: a local `.ods` file with no sharing link; anyone who gets the file can edit it (no sheet protection set), which is acceptable for fictional data |
 | Secrets | searched both builds and the screenshots for keys and tokens | ok | ok | no key, token or password in `app/`, `lowcode/` or `evidence/`; neither build calls any service. The checker's A2 secret scan passes |
 | Connector access | which data sources each build connects to | n/a | n/a | neither connects to anything: code has the bookings as a constant array, the workbook as a sheet; no database, API or external link (`formulas.txt` has no `WEBSERVICE` or external reference) |
@@ -394,42 +394,195 @@ implementation + debugging from §7.1, in minutes.
 
 | Criterion | Code-based | Low-code | Evidence |
 | --- | --- | --- | --- |
-| Functional tests | | | |
-| Build and repair time | | | |
-| Customization | | | |
-| Security controls | | | |
-| Versioning / portability | | | |
-| Ongoing cost | | | |
+| Functional tests | 8/8 | 8/8 | §6; T1–T8 give the expected `reasonCode` on both; the code side also has 37 `node:test` cases, the workbook none |
+| Build and repair time | 4 min | 3 min | §7.1 implementation + debugging, agent wall-clock rounded up; too small a gap to mean anything (§9.3) |
+| Customization | any HTML, CSS, JS: the layout, the time picker, the messages, `aria-live` | cells, formats, one validation list; no time picker, no layout beyond the grid, the rule is one nested `IF` | §4.5, §5.3 |
+| Security controls | output by `textContent`, input parsed by a regex, frozen bookings; `npm audit` 0, no dependencies | cells never render HTML, but fail-open on an empty `roomBlocked`, `Err:502` on a huge duration, no sheet protection, patched only by the user | §8, §9.3 |
+| Versioning / portability | plain-text git diffs; any browser opens it, also from `file://` | binary `.ods` in git; `REGEX` is LibreOffice-only, so an `.xlsx` export would not work in Excel or Google Sheets unchanged (not tried) | §7.3, §9.3 |
+| Ongoing cost | 0: static files, no hosting yet | 0: free software; the hidden cost is every copy of the file being its own version | §5.1 |
 
 ### 9.2 The comparison prompt and the answer
 
 What you sent, exactly (the deck's prompt, then what you attached or pasted):
 
 ```text
-(paste here)
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+[then, in the same message: this worksheet's §3 (contract), §5.2-5.4 (low-code configuration),
+§6 (T1-T8 on both builds), §7 (effort) and §8 (security checklist), as they stood at 557ea23.
+The full text is chat/turn_compare.txt]
 ```
 
 The answer, unedited:
 
 ```text
-(paste here)
+  # Review: code-based vs. low-code Room A-101 availability check
+
+  ## Bottom line
+
+Both builds pass the same eight tests. **The eight tests are too weak to separate them.** They check `reasonCode` on mostly mid-range inputs. They don't check message text, boundaries at booking edges, or the inputs that come from outside. Reading the low-code formulas line by line turns up more defects than the worksheet reports.
+
+The code-based build's source isn't included here. So every code-side claim (37 tests, `textContent`, frozen array, whole-number parsing) is a **report, not evidence I could check**. The low-code side can be checked, because the formulas are pasted in full. That asymmetry flatters the code build.
+
+Both security reviews say `ok` almost everywhere. Some of that is real: there's no network, no secrets and no HTML rendering. But the review never asks the main trust question. **`now` and `roomBlocked` are typed in by the same student the check is supposed to constrain.** Neither build is secure or insecure here because of its platform. The risks come from the design and the distribution model.
+
+---
+
+  ## 1. Correctness
+
+  ### 1.1 Defects found in the low-code formulas (not in §5.3 / §7.2)
+
+| # | Finding | Why it matters | Observable evidence to confirm |
+| --- | --- | --- | --- |
+| L1 | **`E7` is hard-wired to `Bookings.E2:E3` / `D2:D3`.** §5.3 says `overlapCount` "scales to any rows". It doesn't: a booking appended in row 4 is outside the range. | With a third booking, a real overlap returns **`available`**. That is worse than the declared defect (which only names the wrong booking). It is a silent false positive on SC3. | Add `B3 16:00 17:00` in `Bookings` row 4, set `B4=16:30`, `B5=30` → expect `available` (wrong). Then insert a row *between* 2 and 3 instead and show the range auto-expands. This shows the result depends on *how* the row is added. |
+| L2 | **`B9` returns the text `"true"`/`"false"`.** §3.3 says it returns the boolean `TRUE`/`FALSE`. | Contract deviation. Anything that tests `=B9=TRUE`, or reads the `.xlsx`/`.csv` as a boolean, gets the wrong answer. | `=TYPE(B9)` → `2` (text) instead of `4` (logical). `=B9=TRUE()` → `FALSE` on T1. |
+| L3 | **Message text differs from the code build and from the contract.** SC6 says the cell "holds the same sentences". The `invalid_time` and `past_time` sentences differ between builds, and both differ from the §3.2 examples. | SC6 is claimed "PASS" but **no test checks message text**. The Expected column only has `reasonCode`. | Put the §6 observed messages side by side (already visible: T4 and T6 differ). Add an expected-message column and re-run. |
+| L4 | **An empty `B6` means "not blocked".** Data validation only fires on GUI entry. Script writes, paste-special and cleared cells bypass it. | Unknown room status is treated as **available** (fail-open). | Clear `B6`, run T3's inputs → `available`. Write `B6="maybe"` through UNO → no validation error. |
+| L5 | **An oversized duration may produce an error, not `invalid_time`.** A very long digit string passes the regex `^[+-]?[0-9]+$`, and `VALUE()` may overflow. | The error would propagate through `E6` → `OR(...)` → `B10`/`B11`, so the student sees `Err:`/`#VALUE!`. That would fail SC6. Unverified; needs a test. | Put a 400-digit `1…1` in `B5` and record `B9:B11`. |
+| L6 | **A `B3` (now) error is reported as a user input error.** The message talks about duration/HH:MM. | It's misleading when the fault is configuration. | Set `B3=9:00` (no leading zero) → `invalid_time` with a duration-focused message. |
+
+  ### 1.2 Risks on the code side that can't be ruled out from what's shown
+
+| # | Risk | Observable evidence to confirm |
+| --- | --- | --- |
+| C1 | **Whole-number parsing may diverge from the workbook.** If the code uses `Number()`/`parseInt()`, then `"1e2"` → 100, `"0x10"` → 16, `"60.0"` → 60, `"60abc"` → 60 (with `parseInt`), and `" "` → 0. The workbook's regex rejects all of these except the blank (which is `invalid_time` either way). | Run both builds on `1e2`, `0x10`, `60.0`, `60abc`, `" "`, `+60`, `٦٠` and compare `reasonCode`. Show the parsing line in `availability.js`. |
+| C2 | **`Object.freeze(BOOKINGS)` is shallow.** The array is frozen, but the booking objects may not be. | In the test runner: `Object.isFrozen(BOOKINGS[0])`. Try `BOOKINGS[0].start = "09:00"` in strict mode and confirm it throws. |
+| C3 | **`<input type="time">` can return `""` or `HH:MM:SS`.** It returns `""` when cleared, and `HH:MM:SS` when `step` < 60 or in some browsers. | Clear `#start` and submit. Set `step="1"` and submit. Do the same in Firefox and Safari, not only Chromium. |
+| C4 | **The `invalid_time` message for "ends after 24:00" talks about duration.** A start of 23:30 with 60 minutes has a valid duration, so this fails SC6's "understandable". | Enter 23:30 / 60 and read `#result`. |
+| C5 | **"37 tests" is a count, not coverage.** | A coverage report. A mutation check: change `<` to `<=` in the overlap test, and `<=` to `<` in `past_time`, then show which tests fail. |
+| C6 | **Only `innerHTML`-free *result* rendering was shown.** The bookings list and other DOM writes weren't. | `grep -nE "innerHTML\|outerHTML\|insertAdjacentHTML\|document.write\|eval\(\|new Function" app/` |
+
+  ### 1.3 Missing tests
+
+These boundary and coverage tests are absent from both builds:
+
+| Case | Input | Expected | Why |
+| --- | --- | --- | --- |
+| Start = now | 09:00, 30 | `past_time` | Pins `<=` vs `<` (SC1). |
+| Adjacent after B1 | 11:00, 60 | `available` | T7 tests only the *other* edge. |
+| Containment | 09:30, 120 | `overlap` (B1) | Request spans the whole booking. |
+| Exact match | 10:00, 60 | `overlap` | |
+| Duration bounds | 11:30, 1 and 11:30, 120 | `available` | SC2 limits are only tested from outside. |
+| Midnight | 23:00, 60 and 23:01, 60 | `available` / `invalid_time` | Pins the `> 1440` rule. |
+| Rule precedence | 08:00, 0 min, blocked | `invalid_time` | Proves the rule order both builds claim. |
+| Message text | all of the above | exact sentence | Without this, SC6 is untested. |
+
+---
+
+  ## 2. Unsupported assumptions
+
+| Assumption (where) | Why unsupported | Evidence that would support or refute it |
+| --- | --- | --- |
+| **`now` is a trustworthy input** (§3.3) | SC1 says "in the future", but both builds compare against a field the student types. A student can set `now=00:00` and pass SC1. | Show whether either build ever reads the system clock (`Date.now()` / `NOW()`). If not, record it as a scope reduction, not a PASS. |
+| **`roomBlocked` comes from the requester** (§3.3) | Room status is administrative data. Here the student decides it, so SC4 is self-attested. | Show the data source for room status, or document it as a test harness only. |
+| **Same-day, time-only scheduling** (§3.3) | "Future" without a date can't express tomorrow 08:00. | Write the requirement change down, or add a date field and tests. |
+| **"T8 proves bookings are unchanged"** (§6) | In Calc, formulas *cannot* write to other cells, so T8 is vacuous for the workbook. The real risk is a human editing `Bookings` (no sheet protection). | Try editing `Bookings.B2` in the GUI: it succeeds. Then enable sheet protection and retry. |
+| **The low-code build represents low-code effort** (§5.4, §7) | It was produced by a Python/UNO script, and its tests are that script. The "low-code" result is a code-generated artifact. Nobody measured how a non-programmer builds, changes or debugs it. | One person-timed build and one change (e.g. adding a third booking) done by hand in Calc, with errors logged. |
+| **`formulas.txt` reflects the workbook** (§7.3) | It's re-exported by the script. A hand edit in Calc makes it stale with no warning. | Extract formulas from the committed `.ods` (unzip `content.xml`), diff against `formulas.txt`, and add the check to CI. |
+| **`.xlsx` export is a working export** (§7.3) | `REGEX()` is LibreOffice-only. Excel has no `REGEX` (365 has `REGEXTEST`/`REGEXEXTRACT`), and Google Sheets uses `REGEXMATCH`. | Save as `.xlsx`, open in Excel 2021/365 and Google Sheets, and run T1–T8. Expect `#NAME?` in `E3:E5`. |
+| **Minute timings compare effort** (§7.1, §7.4) | One run, an AI agent, every phase rounded up. The raw gap is about 1.5 min, inside rounding noise. "Code implementation 2:47" includes "the assistant's answer". | Mark §7.4 row 2 as `measured but not comparable`, or repeat with human builders and report raw seconds. |
+| **"No dependencies at all"** (§8) | The tests ran in Playwright's Chromium. Playwright is either an undeclared dependency (e.g. `npx` fetching an unpinned version) or it's in `package.json`, in which case "no dependencies" is wrong. | `package.json`, `package-lock.json`, and the exact command used to launch Playwright. |
+| **Unresolved defects: code 0, low-code 1** (§7.2) | L1–L4 above are unreported. The code side isn't evidenced at all. | Re-count after the added tests. |
+
+---
+
+  ## 3. Dimension-by-dimension comparison
+
+  ### Maintainability
+- **Code:** plain-text diffs, a test runner, and per-line history. This is a real advantage, as long as the tests cover the boundaries (C5).
+- **Low-code:** a binary `.ods`. The rule lives in one 5-level nested `IF` plus helper cells, and every rule edit means re-reading the whole chain. Adding a booking needs **two** formula edits (`E7` range, `E8` logic), and only one of them is documented. The script-plus-`formulas.txt` workaround adds a second source of truth.
+- **Evidence:** time and defects for the same change request ("add booking B3 16:00–17:00") on both builds, with the PR or diff produced.
+
+  ### Portability
+- **Code:** static files, tested in Chromium only. It may fail when opened via `file://` if it uses ES modules. Time-input behaviour varies by browser.
+  - *Evidence:* open `index.html` by double-click, then test in Firefox, Safari and mobile.
+- **Low-code:** tied to LibreOffice. `REGEX` needs LibreOffice 6.2 or later. The `[HH]:MM` format string and the `;` and `Sheet.Cell` syntax are LibreOffice conventions.
+  - *Evidence:* open the file in LibreOffice 6.1, Excel and Google Sheets, and run T1–T8 in each.
+
+  ### Cost
+Both builds are free to run here. Hidden costs, all unmeasured:
+- low-code: distribution by file copy, no central update, and reconciling divergent copies;
+- code: hosting, if it ever leaves the repo.
+
+  ### Security
+
+The worksheet's §8 reaches several `ok` results without the test that would justify them.
+
+| Area | Gap in §8 | Code | Low-code | Evidence to collect |
+| --- | --- | --- | --- | --- |
+| **Trust boundary** | Not reviewed at all. | `now`/`roomBlocked` are client-controlled, and all logic runs client-side. | Same, and the formulas themselves are editable by the recipient. | Show where an authoritative check would run. Until then, label the result "advisory". |
+| **Input/output** | Hostile inputs on the low-code side were **written by the script**, not typed in the GUI. That's a different code path. | `textContent` claimed (C6). | Formula injection untested: typing `=WEBSERVICE("http://example.invalid")` into `B5`. Whether the `@` format keeps it as text in the GUI is untested. | GUI-typed `=1+1` and `=WEBSERVICE(...)` in `B3:B6`, plus `=TYPE(B5)` and a network capture. Export to `.csv`, open in Excel, and check whether cell content executes. |
+| **Integrity of distributed artifact** | Called "acceptable for fictional data". That covers confidentiality, but the risk is integrity. | The repo controls changes. | "Sharing means sending the file", so anyone can silently change `B10` to always `available`, or add a macro. | Unzip the `.ods` and check `META-INF/manifest.xml` and any `Basic/` or `Scripts/` folder for macros. Record the Calc macro-security level. Publish a hash of the released file. |
+| **Metadata / privacy** | Not checked. | Commit author identities, plus repo visibility. | `meta.xml` may contain the creator name, generator string and paths from the UNO build. | `unzip -p file.ods meta.xml`, `git log --format='%an %ae'`, and the repo's visibility setting. |
+| **SCA** | Asymmetric scoring. | `npm audit` on zero dependencies is vacuous. The real dependencies are Playwright (C-side tests), Node, and the student's browser. | `issue` for unpinned LibreOffice. Fair, but the browser is equally unpinned. | List the versions of Node, Playwright and Chromium used. Record a minimum LibreOffice version in the file or README, and score both sides on the same basis. |
+| **Secrets** | "A2 secret scan passes" has no tool or ruleset named. | | | Tool name, version, patterns, and the raw output, including git history and not only the working tree. |
+| **Fail-safe defaults** | Not reviewed. | Checkbox defaults to unchecked, so unknown means unblocked. | Same, via L4. | Results for a blank or unknown `roomBlocked`. |
+
+---
+
+  ## 4. Suggested corrections to the worksheet
+
+1. **§5.3:** replace "`overlapCount` scales to any rows" with the L1 finding. Raise the unresolved low-code defects to at least 3 (L1, L2, L3), and reassess the code side once its source is evidenced.
+2. **§6:** add an *expected message* column and the boundary cases from §1.3. Mark SC6 untested until then.
+3. **§5.4:** say plainly that the low-code build and its tests are code (Python/UNO). Treat the low-code effort figures as not representative.
+4. **§7.3:** remove `.xlsx` as a working export, or show it working.
+5. **§7.4:** keep row 2 as `measured`, but add that a single AI run with rounded-up phases supports no effort comparison.
+6. **§8:**
+   - add a trust-boundary row (`issue` for both builds);
+   - add an artifact-integrity/macro row and a metadata row for the low-code build;
+   - redo the low-code hostile inputs through the GUI;
+   - list the code side's real runtime and test dependencies.
 ```
+
+Unedited, except that its Markdown heading lines are indented two spaces so they do not break this
+worksheet's sections; the byte-for-byte answer is `chat/resp_compare.md`.
 
 ### 9.3 Its claims, checked
 
 **Label:** `confirmed`, `plausible` or `unsupported`.
 
+The runs behind the labels (`claims.py` on a copy of the workbook, and Node on `app/`):
+
+```text
+L2 T1: true | available | Room A-101 is available 11:30-12:30. | TYPE(B9) = 8.0
+L4 blank roomBlocked, T3 times: true | available | Room A-101 is available 11:30-12:30.
+L4 roomBlocked 'maybe' via API: true | available | Room A-101 is available 11:30-12:30.
+L5 400-digit duration: Err:502 (shown as "Ошибка:502" in the Russian UI) | Err:502 (shown as "Ошибка:502" in the Russian UI) | Err:502 (shown as "Ошибка:502" in the Russian UI)
+L1 B3 16:00-17:00 appended in row 4, request 16:30 30 min: true | available | Room A-101 is available 16:30-17:00. | E7 = =IF(E6="";0;SUMPRODUCT((E4<Bookings.E2:E3)*(E6>Bookings.D2:D3)))
+C2 Object.isFrozen(BOOKINGS[0]) = true
+C1 duration "1e2" -> invalid_time
+C1 duration "0x10" -> invalid_time
+C1 duration "60.0" -> invalid_time
+C1 duration "60abc" -> invalid_time
+C1 duration " " -> invalid_time
+C1 duration "+60" -> available
+L5 code side, 400-digit duration -> invalid_time
+```
+
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| | | |
-| | | |
-| | | |
+| L1: "`E7` is hard-wired to `Bookings.E2:E3`… a booking appended in row 4 is outside the range" and the overlap returns `available` | on a copy of the workbook: added B3 16:00-17:00 in row 4, request 16:30, 30 min → `true \| available`; `E7` still reads `D2:D3`/`E2:E3` | confirmed |
+| L4: "an empty `B6` means not blocked… fail-open" | same copy: `roomBlocked` empty with T3's times → `available`; `maybe` written through the API → `available` | confirmed |
+| L5: "an oversized duration may produce an error, not `invalid_time`" | same copy: 400 × `1` as the duration → `Err:502` in `B9`, `B10`, `B11`. Code side, same input → `invalid_time` | confirmed |
+| C1: "whole-number parsing may diverge from the workbook" (`1e2`, `0x10`, `60.0`, `60abc`) | `checkAvailability` in Node with those four and `" "` → all `invalid_time`, as in the workbook; `validation.js` uses the regex `^[+-]?\d+$`, not `Number()` alone | unsupported |
+| C2: "`Object.freeze(BOOKINGS)` is shallow" | `Object.isFrozen(BOOKINGS[0])` → `true`; each booking object is frozen in `availability.js` | unsupported |
+| C6: other DOM writes may use `innerHTML` | `grep -nE "innerHTML\|outerHTML\|insertAdjacentHTML\|document.write\|eval\(" app/*.js` → only the comment in `ui.js` line 1 that says it is never used | unsupported |
+| "`meta.xml` may contain the creator name" | `unzip -p smart-campus-lowcode.ods meta.xml`: only the date, edit count and generator `LibreOffice/26.2.5.2`; no name, no path. No `Basic/` or `Scripts/` folder in the file | unsupported |
+| "`now` and `roomBlocked` are typed in by the same student" (trust boundary) | true of both builds by the contract (§3.1 makes `now` an input); not a defect of either build, but it means neither result is authoritative | plausible |
 
 ### 9.4 My recommendation
 
-**Recommended:** code-based / low-code
+**Recommended:** code-based
 
 <!-- At least 40 words, citing your own numbers from §6, §7 and §8. Write below this line -->
+
+Code-based. Both builds passed 8/8 in §6, and the build times (4 min against 3 min, §7.1) are too
+close and too agent-specific to decide anything. What separates them is everything after the
+first build: the code build has 37 automated tests and 0 unresolved defects, while the workbook has
+no tests of its own and 4 unresolved defects (§7.2), two of them security findings in §8: an empty
+`roomBlocked` fails open and a huge duration shows `Err:502`. A change to the code is a readable
+diff; a change to the `.ods` is a binary blob (§7.3). The workbook would be fine for a one-off
+demonstration, not for a rule that has to keep working.
 
 ### 9.5 Checks I am keeping as FAIL or ERROR
 
@@ -437,7 +590,7 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| none | the run at the committed version is clean (18 PASS) |
 
 ---
 
@@ -452,3 +605,12 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
      took 34 minutes against 6." -->
 
 <!-- Write your reflection below this line -->
+
+The assistant wrote the rules, the page and 37 tests in one answer; the split into validation,
+availability and ui, the workbook formulas and every verdict came from the agentic session, and
+David has not rewritten this paragraph (see AI_USAGE.md). The code was right first time: T1–T7
+matched in the browser and T8 kept B1 and B2. What went wrong was the low-code side and the session's
+own claims about it. It wrote that the overlap count "scales to any rows"; the comparison answer
+doubted it, and a third booking in row 4 proved it false. Its other doubts did not hold: the
+code does not use Number() for durations, and the bookings are frozen deeply. Each label was
+verified by running it, not by reading it.

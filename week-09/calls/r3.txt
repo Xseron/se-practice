@@ -1,0 +1,1 @@
+This tool only checks rooms for today, so I can't check tomorrow. Do you want a slot today instead? If so, what exact start time, what time is it now, is the room blocked, and what bookings does it already have?

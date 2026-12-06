@@ -1,0 +1,25 @@
+@startuml use-case
+' Behaviour: what the visitors of the personal website do (TSIS 01, report §4.2)
+left to right direction
+actor "Employer / client" as E
+actor "KBTU teacher" as T
+actor "Any visitor" as V
+E --|> V
+T --|> V
+rectangle "Personal website (InfinityFree, HTTPS)" {
+  usecase "Read Home, About, Projects,\nWatches, Privacy" as UC1
+  usecase "Switch language KK / RU / EN\n(stays on the same page)" as UC2
+  usecase "Open a public project link" as UC3
+  usecase "Write a message\n(validated form -> mailto:)" as UC4
+  usecase "Copy the e-mail address" as UC5
+  usecase "Open Telegram / GitHub /\nLinkedIn / Instagram / Threads" as UC6
+}
+V --> UC1
+V --> UC2
+E --> UC3
+T --> UC3
+V --> UC4
+V --> UC5
+V --> UC6
+UC4 .> UC5 : <<extend>>\nno mail client
+@enduml

@@ -1,0 +1,17 @@
+@startuml language-switch-sequence
+' Behaviour: how a language switch keeps the visitor on the same page (FR-02, FR-03, US-03)
+actor Visitor
+participant "Browser\n(about.html)" as B
+participant "i18n.js" as I
+database "localStorage" as LS
+participant "InfinityFree\n(static files)" as H
+Visitor -> B : click "KK"
+B -> I : setLang("kk")
+I -> LS : setItem("lang", "kk")
+I -> H : GET /i18n/kk.json
+H --> I : 200 {"nav.about": "Мен туралы", ...}
+I -> B : replace text of every [data-i18n],\nset <html lang="kk">, <title>, meta description
+I -> B : history.replaceState(?lang=kk)
+B --> Visitor : the same About page, in Kazakh
+note over I, LS : next page load: ?lang -> localStorage ->\nnavigator.language (kk/ru) -> en
+@enduml

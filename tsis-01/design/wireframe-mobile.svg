@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="900" viewBox="0 0 375 900" font-family="monospace" font-size="15">
+  <title>Low-fidelity wireframe, mobile 375 px (Home, menu open)</title>
+  <rect width="375" height="900" fill="#fff"/>
+  <rect x="10" y="10" width="355" height="56" fill="none" stroke="#000" stroke-width="2"/>
+  <text x="22" y="44">[DT]</text>
+  <rect x="160" y="22" width="120" height="32" fill="none" stroke="#000"/>
+  <text x="170" y="44">KK|RU|EN</text>
+  <rect x="295" y="22" width="58" height="32" fill="none" stroke="#000"/>
+  <text x="310" y="44">≡</text>
+  <rect x="10" y="66" width="355" height="210" fill="none" stroke="#000" stroke-dasharray="6 4"/>
+  <text x="22" y="98">menu (after ≡):</text>
+  <text x="22" y="130">Home</text><text x="22" y="160">About</text><text x="22" y="190">Projects</text>
+  <text x="22" y="220">Watches</text><text x="22" y="250">Contact</text>
+  <rect x="97" y="300" width="180" height="180" fill="none" stroke="#000"/>
+  <line x1="97" y1="300" x2="277" y2="480" stroke="#000"/><line x1="277" y1="300" x2="97" y2="480" stroke="#000"/>
+  <text x="22" y="520" font-size="24">David Torossyan</text>
+  <text x="22" y="550">Go developer · KBTU CS</text>
+  <line x1="22" y1="580" x2="350" y2="580" stroke="#000"/>
+  <line x1="22" y1="605" x2="320" y2="605" stroke="#000"/>
+  <rect x="22" y="630" width="330" height="44" fill="none" stroke="#000" stroke-width="2"/>
+  <text x="140" y="658">[Projects]</text>
+  <rect x="22" y="684" width="330" height="44" fill="none" stroke="#000" stroke-width="2"/>
+  <text x="145" y="712">[Contact]</text>
+  <rect x="10" y="750" width="355" height="80" fill="none" stroke="#000"/>
+  <text x="22" y="782">cards stack in one column</text>
+  <rect x="10" y="840" width="355" height="50" fill="none" stroke="#000"/>
+  <text x="22" y="870">footer: icons · Privacy</text>
+</svg>

@@ -195,29 +195,37 @@ next.
 ### 4.1 Sitemap and wireframes
 
 ```text
-(paste here)
+/ (index.html)            Home: name, role, photo, three cards, buttons to Projects and Contact
+├── about.html            About: KBTU (CS), РФМШ, Gamma Technologies, JaiSite, Black Ice, age 20
+├── projects.html         Projects: 7 public projects + Gamma work by kind (NDA)
+├── watches.html          Watches: the watch-collecting hobby
+├── contact.html          Contact: links, e-mail with Copy, validated form -> mailto:
+├── privacy.html          Privacy statement (linked from every footer)
+└── 404.html              Not found (via .htaccess), link back home
+every page: header (logo, navigation, KK | RU | EN), footer (social links, Privacy)
+any page + ?lang=kk|ru|en -> the same page in that language
 ```
 
 | Wireframe | File in `design/` |
 | --- | --- |
-| Desktop | |
-| Mobile | |
+| Desktop | `design/wireframe-desktop.svg` (Home at 1280 px) |
+| Mobile | `design/wireframe-mobile.svg` (Home at 375 px, menu open) |
 
 ### 4.2 Diagrams
 
 | Diagram | Kind | File in `design/` |
 | --- | --- | --- |
-| Behaviour | use-case or sequence | |
-| Structure | component or class | |
+| Behaviour | use-case or sequence | `design/use-case.puml` (use case) and `design/language-switch-sequence.puml` (sequence) |
+| Structure | component or class | `design/components.puml` (component) |
 
 ### 4.3 Architecture
 
 | | |
 | --- | --- |
-| Page or component structure | |
-| Navigation | |
-| Language switching | |
-| Storage | |
+| Page or component structure | seven static HTML pages sharing one stylesheet (`css/style.css`) and three small scripts: `js/i18n.js` (texts), `js/nav.js` (menu button), `js/contact.js` (form) |
+| Navigation | the same header on every page: logo to Home, five links with the current one marked (`aria-current="page"`), a menu button under 720 px; Privacy in the footer |
+| Language switching | three buttons KK / RU / EN; `i18n.js` loads `i18n/<lang>.json` and replaces the text of every element with `data-i18n="key"`, sets `<html lang>`, the title and the meta description, saves the choice in localStorage and puts `?lang=` in the address, so the visitor stays on the same page; the HTML carries the English text as the no-JS default |
+| Storage | none on a server: all content is static files; the browser keeps only the language (`localStorage.lang`); the form keeps nothing and opens the visitor's mail client |
 
 ### 4.4 Design decisions
 
@@ -225,8 +233,10 @@ At least two.
 
 | # | Decision | Alternative considered | Trade-off |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | one set of HTML pages with the texts in `i18n/{kk,ru,en}.json`, filled in by JavaScript | three static copies of every page (`/kk/`, `/ru/`, `/en/`) | one place per text and no duplicated markup (NFR-07), against search engines and no-JS visitors seeing only English (mitigated by FR-11: English text in the HTML, `hreflang`) |
+| 2 | a contact form that validates in the browser and opens a `mailto:` link | a PHP form that sends mail from InfinityFree | nothing to break or abuse on the server and no stored data (InfinityFree's free plan has no outgoing mail anyway), against depending on the visitor's mail client, so the address is also shown with a Copy button |
+| 3 | system fonts, inline SVG icons, one 400 px WebP photo, no framework | a web font, an icon library or Tailwind/Bootstrap from a CDN | stays far under the 500 KB budget (NFR-02) and makes no third-party request (NFR-05), against a plainer look on systems without nice fonts |
+| 4 | dark theme only | light theme with a dark toggle | David chose the dark tech look; one theme halves the contrast checks, against no light option for visitors who prefer it |
 
 ### 4.5 Reused components
 
@@ -235,7 +245,7 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| | | |
+| none | no template, framework, icon set, web font or library: HTML, CSS, JS and SVG icons are written for this site | — |
 
 ---
 

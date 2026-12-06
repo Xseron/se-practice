@@ -1,0 +1,106 @@
+I am planning a three-language (Kazakh, Russian, English) personal portfolio website, static HTML/CSS/JS on free InfinityFree hosting, under 500 KB per page. Below are my baseline, functional and non-functional requirements, user stories, acceptance criteria, backlog and personal-data decisions. Review them as a requirements engineer: (1) which requirements or acceptance criteria are not testable or ambiguous, and how to make them testable; (2) what important requirement is missing for this kind of site; (3) whether the backlog split into two iterations is realistic for one person in one day; (4) any privacy risk in my personal-data decisions. Be concise and concrete. Do not rewrite everything; list issues with IDs.
+
+## 2. Task 1 — requirements baseline and Agile plan
+
+### 2.1 Baseline
+
+| | |
+| --- | --- |
+| Target audience | employers and clients (hiring, freelance orders through JaiSite) and KBTU teachers (a study portfolio) |
+| User goals | in under a minute learn who David is (KBTU CS student, Go developer), see real projects, and find a working contact; a teacher checks the course requirements in any of the three languages |
+| Scope | a multi-page static site: Home, About, Projects, Watches (hobby), Contact, Privacy; three full language versions; a contact form that opens the visitor's mail client |
+| Constraints | free InfinityFree hosting (static files and PHP, no outgoing mail on the free plan); every page under 500 KB in total (the 512KB Club idea); no money spent; no student ID, phone, address, grades or documents |
+| Risks | machine-translated Kazakh reading unnaturally; a heavy photo breaking the 500 KB budget; InfinityFree SSL delayed; NDA work at Gamma Technologies described in too much detail |
+| Exclusions | no login, no blog/CMS, no database, no analytics or trackers, no grades or completed subjects, no future plans section, no phone or address |
+
+### 2.2 Requirements
+
+At least 8 functional requirements:
+
+| ID | Functional requirement |
+| --- | --- |
+| FR-01 | The site has six pages: Home, About, Projects, Watches, Contact, Privacy, reachable from a navigation bar on every page. |
+| FR-02 | Every page offers a language switch KK / RU / EN; switching keeps the visitor on the same page. |
+| FR-03 | The chosen language is remembered between pages and visits (localStorage) and can be forced with `?lang=kk|ru|en` in the URL. |
+| FR-04 | Home shows the name, a one-line role (Go developer, KBTU CS student), the photo and links to Projects and Contact. |
+| FR-05 | About shows education (KBTU, CS; previous school РФМШ), work at Gamma Technologies (without NDA details), JaiSite, age 20 and residency at the Black Ice hackerspace (Almaty). |
+| FR-06 | Projects lists the public projects (Cashually, Mochiron Auction, JaiSite, Alma Cup, Nairi …) with a short accurate description, a stack and a link where one is public; NDA work is named only by its kind. |
+| FR-07 | Watches presents the watch-collecting hobby in all three languages. |
+| FR-08 | Contact lists Telegram, GitHub, LinkedIn and the e-mail david.torossyan@pm.me, and has a form (name, e-mail, message) that validates input in the current language and opens a pre-filled e-mail. |
+| FR-09 | Privacy states in all three languages what the site publishes, that it stores only the language choice in the browser, and that it has no trackers. |
+| FR-10 | A missing page shows a 404 page in the current language with a way back home. |
+
+At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
+privacy, security, performance, maintainability: all seven covered between them.
+
+| ID | Quality | Non-functional requirement (measurable) |
+| --- | --- | --- |
+| NFR-01 | responsiveness | Every page works without horizontal scrolling from 360 px to 1920 px wide; the navigation collapses into a menu button under 720 px. |
+| NFR-02 | performance | The total transfer size of any page (HTML, CSS, JS, JSON, images, no external fonts) stays under 500 KB; the photo under 40 KB. |
+| NFR-03 | accessibility | Every image has a meaningful `alt`; text contrast at least 4.5:1 on the dark theme; the whole site is usable by keyboard with a visible focus ring; axe reports no serious or critical violation. |
+| NFR-04 | usability | From any page the visitor reaches any other page in one click, and Contact in at most two clicks; the current page is marked in the navigation. |
+| NFR-05 | privacy | No student ID, phone number, home address, grades or documents anywhere in the source or on the site; no cookies, analytics or third-party requests; only the language choice is stored, in localStorage. |
+| NFR-06 | security | Served only over HTTPS; no secrets in the repository; form input is treated as text (never inserted as HTML) and only passed to a `mailto:` URL after encoding. |
+| NFR-07 | maintainability | Texts live in one JSON file per language with identical keys; a check script reports any key missing in one language; HTML and CSS are shared by all three languages. |
+
+### 2.3 User stories and acceptance criteria
+
+At least 6 stories:
+
+| ID | As a … I want … so that … |
+| --- | --- |
+| US-01 | As an employer, I want to see David's role and stack on the first screen, so that I know in seconds whether he fits the job. |
+| US-02 | As a client, I want to see real projects with links, so that I can judge the quality of work before ordering. |
+| US-03 | As a Kazakh-speaking visitor, I want to switch the whole site to Kazakh and stay on the page I was reading, so that I do not lose my place. |
+| US-04 | As a phone user, I want the pages and the menu to fit my screen, so that I can read without zooming. |
+| US-05 | As a visitor who wants to get in touch, I want a form that tells me clearly what is wrong with my input, so that my message actually reaches David. |
+| US-06 | As a cautious visitor, I want to read what the site stores about me, so that I can trust it. |
+| US-07 | As a KBTU teacher, I want to read the education and the projects in Russian or English, so that I can assess the portfolio. |
+
+At least one criterion per story, in Given / When / Then:
+
+| ID | Story | Given | When | Then |
+| --- | --- | --- | --- | --- |
+| AC-01 | US-01 | I open the Home page at 1280 px | the page loads | the name, "Go developer" and "KBTU" and the photo are visible without scrolling |
+| AC-02 | US-02 | I am on Projects | I look at the public projects | each has a description and a stack, and every public link opens the project's site in a new tab |
+| AC-03 | US-03 | I am on About in English | I press KK | the same About page is shown in Kazakh, `<html lang>` is `kk`, and Kazakh letters (ә, ғ, қ, ң, ө, ұ, ү, һ, і) display correctly |
+| AC-04 | US-04 | I open any page at 375 px | I tap the menu button | the navigation opens, every link is reachable, and the page has no horizontal scroll |
+| AC-05 | US-05 | I am on Contact in Russian | I submit the form with an empty name and the e-mail `abc` | the form is not sent and Russian messages name both fields; with valid input it opens a pre-filled e-mail to david.torossyan@pm.me |
+| AC-06 | US-06 | I open Privacy | I read it in any language | it says that only the language choice is stored (localStorage), that there are no cookies or trackers, and how to contact David |
+| AC-07 | US-07 | I chose RU on one page | I open another page or come back later | it is shown in Russian without choosing again |
+
+### 2.4 Backlog
+
+**Priority:** `must`, `should` or `could`. **Iteration:** 1, 2, … (at least two).
+
+| Item | Stories / requirements | Priority | Iteration | Status |
+| --- | --- | --- | --- | --- |
+| Requirements, content inventory, privacy decisions | §2, §3 | must | 1 | done |
+| Design: sitemap, wireframes, UML, architecture | §4 | must | 1 | planned |
+| Page shell, navigation, dark theme, i18n engine with kk/ru/en JSON | FR-01–FR-03, NFR-01, NFR-07 | must | 1 | planned |
+| Home, About, Projects content in three languages | FR-04–FR-06, US-01, US-02, US-07 | must | 1 | planned |
+| Contact page with validated mailto form | FR-08, US-05, NFR-06 | must | 2 | planned |
+| Watches and Privacy pages, 404 page | FR-07, FR-09, FR-10, US-06 | should | 2 | planned |
+| Tests, axe, HTML validation, 500 KB budget check, agentic review | §7, §8, NFR-02, NFR-03 | must | 2 | planned |
+| Deploy on InfinityFree with HTTPS, release tag | §9 | must | 2 | planned |
+| Watch photo gallery | FR-07 | could | 3 | not planned for launch |
+
+### 3.2 Personal details
+
+**Decision:** `public`, `private` (behind real authentication) or `omitted`. At least one `omitted`.
+
+| Detail | Decision | Why |
+| --- | --- | --- |
+| Full name | public | the site is a personal portfolio; already public on LinkedIn and GitHub |
+| Photo | public | David's own choice; already on his public site |
+| Age (20) | public | David's choice; it explains the early-start projects |
+| University and major (KBTU, CS) and previous school (РФМШ) | public | the brief asks for education; both already public |
+| Employer (Gamma Technologies) and role | public | David's choice; public on LinkedIn; no NDA details |
+| Black Ice hackerspace residency | public | David's choice |
+| E-mail david.torossyan@pm.me | public | a professional address David gave for the site; not his university or personal inbox |
+| Telegram, GitHub, LinkedIn, Instagram, Threads | public | David's own public accounts |
+| Student ID | omitted | a private identifier (brief, slide 10); also kept out of the subdomain |
+| Phone number and home address | omitted | unnecessary personal data; contact goes through e-mail and Telegram |
+| Grades and completed subjects | omitted | grades are forbidden; David decided completed subjects are not needed |
+| Future plans | omitted | David decided not to publish plans |
+| Details of NDA projects at Gamma (clients, products, code) | omitted | covered by NDA; only the kind of work is named |

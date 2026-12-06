@@ -1,0 +1,29 @@
+<a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="{{root}}index.html">
+      <span class="brand-mark" aria-hidden="true">DT</span>
+      <span class="brand-name">David Torossyan</span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span data-i18n="nav.menu">Menu</span>
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
+      <ul>
+        <li><a href="{{root}}index.html"{{current home}} data-i18n="nav.home">Home</a></li>
+        <li><a href="{{root}}about.html"{{current about}} data-i18n="nav.about">About</a></li>
+        <li><a href="{{root}}projects.html"{{current projects}} data-i18n="nav.projects">Projects</a></li>
+        <li><a href="{{root}}watches.html"{{current watches}} data-i18n="nav.watches">Watches</a></li>
+        <li><a href="{{root}}contact.html"{{current contact}} data-i18n="nav.contact">Contact</a></li>
+        <li><a href="{{root}}privacy.html"{{current privacy}} data-i18n="nav.privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+      <a href="?lang=kk" hreflang="kk" lang="kk" data-lang="kk" title="Қазақша">KK</a>
+      <a href="?lang=ru" hreflang="ru" lang="ru" data-lang="ru" title="Русский">RU</a>
+      <a href="?lang=en" hreflang="en" lang="en" data-lang="en" title="English" aria-current="true">EN</a>
+    </div>
+  </div>
+</header>

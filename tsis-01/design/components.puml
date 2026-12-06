@@ -1,0 +1,39 @@
+@startuml components
+' Structure: components of the static site (report §4.3)
+package "site/ (uploaded to htdocs on InfinityFree)" {
+  [index.html] as P1
+  [about.html] as P2
+  [projects.html] as P3
+  [watches.html] as P4
+  [contact.html] as P5
+  [privacy.html] as P6
+  [404.html] as P7
+  [css/style.css] as CSS
+  [js/i18n.js] as I18N
+  [js/nav.js] as NAV
+  [js/contact.js] as FORM
+  folder "i18n/" {
+    [en.json] as EN
+    [ru.json] as RU
+    [kk.json] as KK
+  }
+  [img/me.webp] as IMG
+  [.htaccess] as HT
+}
+[tools/check-i18n.js] as CHK
+P1 ..> CSS
+P1 ..> I18N
+P1 ..> NAV
+P5 ..> FORM
+I18N ..> EN : fetch
+I18N ..> RU : fetch
+I18N ..> KK : fetch
+FORM ..> I18N : messages in the current language
+P1 ..> IMG
+HT ..> P7 : ErrorDocument 404
+HT ..> P1 : 301 http -> https
+CHK ..> EN : same keys?
+CHK ..> RU
+CHK ..> KK
+note bottom of P2 : the other pages use the same\nCSS, i18n.js and nav.js
+@enduml

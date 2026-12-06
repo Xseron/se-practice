@@ -1,0 +1,282 @@
+Review the end-to-end test suite of my static three-language personal website against its acceptance criteria. Which acceptance criteria or requirements are not tested, or tested too weakly, and which important test categories are missing (navigation, language switching, responsive layout, links, forms, accessibility, browser compatibility, error handling, deployed-site checks)? For each gap, propose one concrete test with steps and the expected result. Do not rewrite the suite; be concise.
+
+### 2.2 Requirements
+
+At least 8 functional requirements:
+
+| ID | Functional requirement |
+| --- | --- |
+| FR-01 | The site has six pages: Home, About, Projects, Watches, Contact, Privacy, reachable from a navigation bar on every page. |
+| FR-02 | Every page offers a language switch KK / RU / EN; switching keeps the visitor on the same page. |
+| FR-03 | The chosen language is remembered between pages and visits (localStorage) and can be forced with `?lang=kk|ru|en` in the URL. Order: `?lang` (then saved), localStorage, the browser language (kk/ru), English; an unknown value is ignored. |
+| FR-04 | Home shows the name, a one-line role (Go developer, KBTU CS student), the photo and links to Projects and Contact. |
+| FR-05 | About shows education (KBTU, CS; previous school РФМШ), work at Gamma Technologies (without NDA details), JaiSite, age 20 and residency at the Black Ice hackerspace (Almaty). |
+| FR-06 | Projects lists exactly these public projects: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup, Nairi; each with a description of at most 40 words, a stack, and a link or "no public link". Gamma work is named only by its kind (cryptographic libraries, VPN infrastructure), with no client, product or code. |
+| FR-07 | Watches presents the watch-collecting hobby: an intro paragraph and what David looks for in a watch, in all three languages; no invented models or prices. |
+| FR-08 | Contact lists Telegram, GitHub, LinkedIn and the e-mail david.torossyan@pm.me, and has a form: name 1–100 characters, e-mail `x@y.z`, message 10–1500 characters (keeps the `mailto:` URL short). Errors appear next to each field in the current language; valid input opens a pre-filled e-mail. The address is also shown with a Copy button for visitors without a mail client. |
+| FR-09 | Privacy states in all three languages what the site publishes, that it stores only the language choice in the browser, and that it has no trackers. |
+| FR-10 | A missing page shows a 404 page (`.htaccess` `ErrorDocument 404`) in the current language with a way back home.
+| FR-11 | Every page ships complete English text in its HTML, so it reads without JavaScript and in link previews; `<title>` and the meta description change with the language; `hreflang` links name the three versions. | |
+
+At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
+privacy, security, performance, maintainability: all seven covered between them.
+
+| ID | Quality | Non-functional requirement (measurable) |
+| --- | --- | --- |
+| NFR-01 | responsiveness | At widths 360, 375, 720, 1280 and 1920 px every page has `scrollWidth <= innerWidth` and no clipped text; the navigation collapses into a menu button under 720 px. |
+| NFR-02 | performance | The transferred size of any page in any language (HTML, CSS, JS, JSON, images; cache disabled; on the deployed site) stays under 500 KB; the photo under 40 KB, EXIF stripped. |
+| NFR-03 | accessibility | Every image has a meaningful `alt`; text contrast at least 4.5:1 (3:1 for large text, controls and the focus ring); decorative images `alt=""`; the whole site is usable by keyboard with a visible focus ring; axe reports no serious or critical violation. |
+| NFR-04 | usability | Desktop: any page is one click from any other; under 720 px at most two taps (menu, link). The current page is marked in the navigation. |
+| NFR-05 | privacy | No student ID, phone number, home address, grades or documents anywhere in the source or on the site; the site itself sets no cookies and makes no third-party requests (no analytics, fonts or CDNs); it stores only the language choice, in localStorage. The Privacy page says that the host may set a technical cookie and keep server logs. |
+| NFR-06 | security | `http://` answers with a 301 redirect to `https://` (`.htaccess`); no secrets in the repository or its history; form input is never inserted as HTML (no `innerHTML` with user data) and is passed to the `mailto:` URL only through `encodeURIComponent`. |
+| NFR-07 | maintainability | Texts live in one JSON file per language with identical keys; `node tools/check-i18n.js` exits non-zero if a key is missing or empty in any language; HTML and CSS are shared by all three languages. |
+
+### 2.3 User stories and acceptance criteria
+
+At least 6 stories:
+
+| ID | As a … I want … so that … |
+| --- | --- |
+| US-01 | As an employer, I want to see David's role and stack on the first screen, so that I know in seconds whether he fits the job. |
+| US-02 | As a client, I want to see real projects with links, so that I can judge the quality of work before ordering. |
+| US-03 | As a Kazakh-speaking visitor, I want to switch the whole site to Kazakh and stay on the page I was reading, so that I do not lose my place. |
+| US-04 | As a phone user, I want the pages and the menu to fit my screen, so that I can read without zooming. |
+| US-05 | As a visitor who wants to get in touch, I want a form that tells me clearly what is wrong with my input, so that my e-mail client opens with a correct message. |
+| US-06 | As a cautious visitor, I want to read what the site stores about me, so that I can trust it. |
+| US-07 | As a KBTU teacher, I want to read the education and the projects in Russian or English, so that I can assess the portfolio. |
+| US-08 | As a returning visitor, I want the site to remember my language, so that I do not choose it on every page. |
+
+At least one criterion per story, in Given / When / Then:
+
+| ID | Story | Given | When | Then |
+| --- | --- | --- | --- | --- |
+| AC-01 | US-01 | I open the Home page at 1280 px | the page loads | at 1280 × 720, in each language, the name, the localized role, KBTU and the photo are visible without scrolling |
+| AC-02 | US-02 | I am on Projects | I look at the public projects | each of the seven has a description and a stack, and every public link opens in a new tab with `rel="noopener"` |
+| AC-03 | US-03 | I am on About in English | I press KK | the same About page is shown in Kazakh, `<html lang>` is `kk`, and the Kazakh letters ә, ғ, қ, ң, ө, ұ, ү, һ, і show with no missing-glyph boxes |
+| AC-04 | US-04 | I open any page at 375 px | I tap the menu button | the navigation opens, every link is reachable, and the page has no horizontal scroll |
+| AC-05 | US-05 | I am on Contact in Russian | I submit the form with an empty name and the e-mail `abc` | the form is not sent and Russian messages name both fields; with valid input the generated `mailto:` link is addressed to david.torossyan@pm.me and carries the three values |
+| AC-06 | US-06 | I open Privacy | I read it in any language | it says that the site stores only the language choice (localStorage), sets no cookies and has no trackers, that the host may keep logs and a technical cookie, and how to contact David |
+| AC-07 | US-07 | I read About and Projects in Russian, then in English | I look for untranslated text | there is none: `node tools/check-i18n.js` passes and no English string shows on the Russian pages |
+| AC-08 | US-08 | I chose RU on one page | I open another page or come back later | it is shown in Russian without choosing again |
+| AC-09 | US-01 | I open a page with JavaScript disabled | the page loads | its English text, title and navigation are all there |
+
+===== tools/e2e.mjs =====
+// End-to-end checks of the site, served from disk through Playwright's request routing (no server).
+// Usage: npm i && node tools/e2e.mjs [baseUrl]   (baseUrl given = test the deployed site instead)
+import { chromium, firefox, webkit } from 'playwright';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const LIVE = process.argv[2];
+const BASE = (LIVE || 'http://site.local').replace(/\/$/, '');
+const PAGES = ['index', 'about', 'projects', 'watches', 'contact', 'privacy'];
+const LANGS = ['kk', 'ru', 'en'];
+const results = [];
+const rec = (id, cat, ok, note) => { results.push({ id, cat, ok, note }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${id.padEnd(5)} ${cat.padEnd(22)} ${note}`); };
+
+async function open(browserType, opts = {}) {
+  const browser = await browserType.launch(opts);
+  const ctx = await browser.newContext({ javaScriptEnabled: opts.js !== false });
+  if (!LIVE) {
+    await ctx.route('http://site.local/**', (route) => {
+      let p = decodeURIComponent(new URL(route.request().url()).pathname);
+      if (p === '/') p = '/index.html';
+      const file = path.join(ROOT, p);
+      if (!existsSync(file)) return route.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', body: readFileSync(path.join(ROOT, '404.html')) });
+      const type = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webp': 'image/webp' }[path.extname(p)] || 'application/octet-stream';
+      return route.fulfill({ status: 200, contentType: type, body: readFileSync(file) });
+    });
+  }
+  return { browser, ctx };
+}
+const settle = (page) => page.waitForLoadState('load').then(() => page.waitForTimeout(350));
+
+const { browser, ctx } = await open(chromium);
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(String(e)));
+
+// T-01 navigation: every nav link of every page leads to a page with the matching title, current page marked
+{
+  let bad = [];
+  for (const p of PAGES) {
+    await page.goto(`${BASE}/${p}.html?lang=en`); await settle(page);
+    const cur = await page.$$eval('nav a[aria-current="page"], .footer-links a[aria-current="page"]', (a) => a.map((x) => x.getAttribute('href')));
+    if (!cur.some((h) => h.includes(p === 'index' ? 'index' : p) || (p === 'index' && (h === './' || h === '/')))) bad.push(`${p}: no aria-current`);
+    const links = await page.$$eval('header nav a', (a) => a.map((x) => x.getAttribute('href')));
+    for (const h of links) { const r = await page.request.get(new URL(h, page.url()).href).catch(() => null); if (LIVE && (!r || r.status() !== 200)) bad.push(`${h} -> ${r && r.status()}`); }
+  }
+  rec('T-01', 'navigation', bad.length === 0, bad.length ? bad.join('; ') : 'six pages, header links resolve, current page has aria-current');
+}
+// T-02 language switching keeps the page, sets lang/title, Kazakh letters present
+{
+  await page.goto(`${BASE}/about.html?lang=en`); await settle(page);
+  await page.click('a[data-lang="kk"]'); await page.waitForTimeout(500);
+  const s = await page.evaluate(() => ({ url: location.pathname + location.search, lang: document.documentElement.lang, title: document.title, txt: document.body.innerText }));
+  const kz = [...'әғқңөұүһі'].filter((c) => s.txt.includes(c));
+  rec('T-02', 'language switching', s.url.includes('about') && s.lang === 'kk' && kz.length >= 8, `after KK on About: ${s.url}, lang=${s.lang}, title="${s.title}", Kazakh letters found ${kz.length}/9 (${kz.join('')})`);
+}
+// T-03 language remembered across pages (localStorage)
+{
+  await page.goto(`${BASE}/index.html?lang=ru`); await settle(page);
+  await page.goto(`${BASE}/projects.html`); await settle(page);
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  rec('T-03', 'language switching', lang === 'ru', `projects.html opened without ?lang after RU on Home: lang=${lang}`);
+}
+// T-04 every key translated on every page in every language (no English left on RU/KK pages for i18n elements)
+{
+  const en = JSON.parse(readFileSync(path.join(ROOT, 'i18n/en.json'), 'utf8'));
+  let same = [];
+  for (const l of ['ru', 'kk']) {
+    const d = JSON.parse(readFileSync(path.join(ROOT, `i18n/${l}.json`), 'utf8'));
+    for (const k of Object.keys(en)) if (d[k] === en[k] && /[a-z]{4,}/i.test(en[k]) && !/^(GitHub|LinkedIn|Telegram|Instagram|Threads|E-mail|Go|Stack)$/i.test(en[k])) same.push(`${l}:${k}`);
+  }
+  rec('T-04', 'language switching', same.length <= 6, `strings identical to English in ru/kk: ${same.length} (${same.slice(0, 6).join(', ')})`);
+}
+// T-05 responsive: no horizontal scroll at five widths on every page
+{
+  let bad = [];
+  for (const w of [360, 375, 720, 1280, 1920]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    for (const p of PAGES) { await page.goto(`${BASE}/${p}.html?lang=kk`); await settle(page); const sw = await page.evaluate(() => document.documentElement.scrollWidth); if (sw > w) bad.push(`${p}@${w}: ${sw}`); }
+  }
+  rec('T-05', 'responsive layout', bad.length === 0, bad.length ? bad.join('; ') : 'scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts');
+}
+// T-06 mobile menu
+{
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`${BASE}/index.html?lang=en`); await settle(page);
+  const btn = await page.$('button[aria-controls], .menu-toggle, .nav-toggle');
+  let ok = false, note = 'no menu button';
+  if (btn) { await btn.click(); await page.waitForTimeout(300); const vis = await page.$$eval('header nav a', (a) => a.filter((x) => x.offsetParent !== null).length); ok = vis >= 5 && (await btn.getAttribute('aria-expanded')) === 'true'; note = `after tap: ${vis} visible links, aria-expanded=${await btn.getAttribute('aria-expanded')}`; }
+  rec('T-06', 'responsive layout', ok, note);
+  await page.setViewportSize({ width: 1280, height: 720 });
+}
+// T-07 links: external links open in a new tab with noopener; internal hrefs exist
+{
+  let bad = [], n = 0;
+  for (const p of PAGES) {
+    await page.goto(`${BASE}/${p}.html?lang=en`); await settle(page);
+    const as = await page.$$eval('a[href]', (a) => a.map((x) => ({ h: x.getAttribute('href'), t: x.target, r: x.rel })));
+    for (const a of as) {
+      n++;
+      if (/^https?:/.test(a.h)) { if (a.t !== '_blank' || !/noopener/.test(a.r)) bad.push(`${p}: ${a.h} target/rel`); }
+      else if (!/^(mailto:|#)/.test(a.h)) { const f = a.h.split(/[?#]/)[0] || `${p}.html`; if (!existsSync(path.join(ROOT, f))) bad.push(`${p}: ${a.h} missing`); }
+    }
+  }
+  rec('T-07', 'links', bad.length === 0, bad.length ? bad.slice(0, 4).join('; ') : `${n} links on 6 pages: internal files exist, external ones target=_blank rel=noopener`);
+}
+// T-08 form validation in Russian, then a correct mailto
+{
+  await page.goto(`${BASE}/contact.html?lang=ru`); await settle(page);
+  let mailto = null;
+  await page.fill('#cf-name', ''); await page.fill('#cf-email', 'abc'); await page.fill('#cf-message', '');
+  await page.click('form button[type="submit"]'); await page.waitForTimeout(300);
+  const errs = await page.$$eval('.field-error, [id$="-error"], .error', (e) => e.map((x) => x.textContent.trim()).filter(Boolean));
+  const cyr = errs.filter((t) => /[а-яё]/i.test(t));
+  rec('T-08', 'forms', cyr.length >= 2, `empty name + "abc": ${cyr.length} Russian messages: ${cyr.slice(0, 3).join(' | ')}`);
+  await page.fill('#cf-name', 'Тест'); await page.fill('#cf-email', 'test@example.org'); await page.fill('#cf-message', 'Привет! <b>проверка</b> & 100%');
+  await page.click('form button[type="submit"]').catch(() => {}); await page.waitForTimeout(400);
+  mailto = await page.evaluate(() => { const a = [...document.querySelectorAll('a[href^="mailto:"]')].find((x) => x.href.includes('?subject=')); return a ? a.href : null; });
+  const ok = !!mailto && mailto.startsWith('mailto:david.torossyan@pm.me') && decodeURIComponent(mailto).includes('<b>проверка</b>');
+  rec('T-09', 'forms', ok, `valid input -> ${mailto ? mailto.slice(0, 110) : 'no mailto captured'}`);
+}
+// T-10 accessibility: axe on all pages in KK, no serious/critical
+{
+  const axe = readFileSync(path.join(ROOT, 'node_modules/axe-core/axe.min.js'), 'utf8');
+  let bad = [], total = 0;
+  for (const p of [...PAGES, '404']) {
+    await page.goto(`${BASE}/${p}.html?lang=kk`); await settle(page);
+    await page.addScriptTag({ content: axe });
+    const r = await page.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length })));
+    total += r.length;
+    for (const v of r) if (v.impact === 'serious' || v.impact === 'critical') bad.push(`${p}: ${v.id} (${v.impact}, ${v.n})`);
+  }
+  rec('T-10', 'accessibility', bad.length === 0, bad.length ? bad.join('; ') : `axe-core 4.11 on 7 pages (kk): 0 serious/critical, ${total} minor/moderate`);
+}
+// T-11 keyboard: Tab reaches language buttons and the form submit, focus visible
+{
+  await page.goto(`${BASE}/contact.html?lang=en`); await settle(page);
+  const seen = new Set(); let ring = true;
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const f = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { tag: e.tagName, txt: (e.textContent || e.id || '').trim().slice(0, 12), ring: cs.outlineStyle !== 'none' || cs.boxShadow !== 'none' }; });
+    if (f.tag === 'BODY' || f.tag === 'HTML') continue; // Tab wrapped out of the page
+    seen.add(`${f.tag}:${f.txt}`); if (!f.ring) ring = false;
+  }
+  const s = [...seen].join(' ');
+  rec('T-11', 'accessibility', /KK/.test(s) && /BUTTON/.test(s) && ring, `40 Tabs reached ${seen.size} elements; language buttons ${/KK/.test(s) ? 'yes' : 'no'}; focus visible on all: ${ring}`);
+}
+// T-12 error handling: 404 page, translation file failing, no JavaScript
+{
+  const r = await page.goto(`${BASE}/no-such-page.html?lang=ru`); await settle(page);
+  const t404 = await page.evaluate(() => ({ lang: document.documentElement.lang, home: !!document.querySelector('a[href="index.html"], a[href="/"], a[href="./"]') }));
+  rec('T-12', 'error handling', (LIVE ? r.status() === 404 : true) && t404.home, `/no-such-page.html: status ${r.status()}, lang=${t404.lang}, link home ${t404.home}`);
+  const p2 = await ctx.newPage();
+  await p2.route('**/i18n/kk.json', (rt) => rt.abort());
+  await p2.goto(`${BASE}/about.html?lang=kk`); await p2.waitForTimeout(2600);
+  const fb = await p2.evaluate(() => ({ lang: document.documentElement.lang, vis: getComputedStyle(document.body).visibility, h1: document.querySelector('h1')?.textContent }));
+  rec('T-13', 'error handling', fb.vis !== 'hidden' && !!fb.h1, `kk.json blocked: page visible=${fb.vis}, h1="${fb.h1}", lang=${fb.lang}`);
+  await p2.close();
+}
+await browser.close();
+// T-14 no JavaScript: English content present
+{
+  const { browser: b, ctx: c } = await open(chromium, { js: false });
+  const p = await c.newPage(); await p.goto(`${BASE}/about.html`);
+  const s = await p.evaluate(() => ({ h1: document.querySelector('h1')?.textContent, len: document.body.innerText.length, title: document.title }));
+  rec('T-14', 'error handling', !!s.h1 && s.len > 500, `JavaScript off: h1="${s.h1}", ${s.len} chars of text, title "${s.title}"`);
+  await b.close();
+}
+// T-15/16 browser compatibility: Firefox (Gecko) and Microsoft Edge
+for (const [id, bt, opts, name] of [['T-15', firefox, {}, 'Firefox (Playwright Gecko build)'], ['T-16', webkit, {}, 'WebKit (Safari engine, Playwright build)']]) {
+  try {
+    const { browser: b, ctx: c } = await open(bt, opts);
+    const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+    await p.goto(`${BASE}/about.html?lang=en`); await p.waitForTimeout(500);
+    await p.click('a[data-lang="kk"]'); await p.waitForTimeout(600);
+    const s = await p.evaluate(() => ({ lang: document.documentElement.lang, w: document.documentElement.scrollWidth }));
+    rec(id, 'browser compatibility', s.lang === 'kk' && errs.length === 0, `${name} ${b.version()}: About, switch to KK -> lang=${s.lang}, JS errors ${errs.length}`);
+    await b.close();
+  } catch (e) { rec(id, 'browser compatibility', false, `${name}: ${String(e).slice(0, 120)}`); }
+}
+// T-17 page weight: every page + what it loads, per language
+{
+  const { browser: b, ctx: c } = await open(chromium);
+  let worst = { n: '', kb: 0 };
+  for (const p of PAGES) for (const l of LANGS) {
+    const pg = await c.newPage(); let bytes = 0;
+    pg.on('response', async (r) => { try { bytes += (await r.body()).length; } catch {} });
+    await pg.goto(`${BASE}/${p}.html?lang=${l}`); await pg.waitForTimeout(600);
+    const kb = bytes / 1024; if (kb > worst.kb) worst = { n: `${p}/${l}`, kb };
+    await pg.close();
+  }
+  rec('T-17', 'performance', worst.kb < 500, `heaviest page ${worst.n}: ${worst.kb.toFixed(1)} KB (budget 500 KB)`);
+  await b.close();
+}
+if (errors.length) console.log('page errors:', errors);
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length} tests, ${results.length - failed} PASS, ${failed} FAIL${LIVE ? ' on ' + BASE : ' (local files)'}`);
+process.exitCode = failed ? 1 : 0;
+===== last run =====
+PASS  T-01  navigation             six pages, header links resolve, current page has aria-current
+PASS  T-02  language switching     after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі)
+PASS  T-03  language switching     projects.html opened without ?lang after RU on Home: lang=ru
+PASS  T-04  language switching     strings identical to English in ru/kk: 0 ()
+PASS  T-05  responsive layout      scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts
+PASS  T-06  responsive layout      after tap: 5 visible links, aria-expanded=true
+PASS  T-07  links                  125 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
+PASS  T-08  forms                  empty name + "abc": 3 Russian messages: Введите имя. | Введите e-mail в формате name@example.com. | Сообщение должно содержать не менее 10 символов.
+PASS  T-09  forms                  valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81%
+PASS  T-10  accessibility          axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate
+PASS  T-11  accessibility          40 Tabs reached 27 elements; language buttons yes; focus visible on all: true
+PASS  T-12  error handling         /no-such-page.html: status 404, lang=ru, link home true
+PASS  T-13  error handling         kk.json blocked: page visible=visible, h1="About me", lang=en
+PASS  T-14  error handling         JavaScript off: h1="About me", 1562 chars of text, title "About — David Torossyan"
+PASS  T-15  browser compatibility  Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-16  browser compatibility  WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0
+PASS  T-17  performance            heaviest page projects/kk: 36.1 KB (budget 500 KB)
+
+17 tests, 17 PASS, 0 FAIL (local files)

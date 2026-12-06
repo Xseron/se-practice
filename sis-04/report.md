@@ -298,13 +298,13 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | ID | Test title (as in the file) | Input → expected |
 | --- | --- | --- |
-| AC1 | `AC1: start equal to end (720-720) is rejected (+ reversed, before now, exactly now, ending 24:00)` | 720-720, now 540 → false; 750-720 → false; 480-510 → false; 540-570 → false; 1380-1440 → true |
+| AC1 | `AC1: start equal to end (720-720) is rejected` (+ reversed, before now, exactly now, one minute after now, ending at 24:00) | 720-720, now 540 → false; 750-720 → false; 480-510 → false; 540-570 → false; 541-571 → true; 1380-1440 → true |
 | AC2 | `AC2 B1: exactly 120 minutes (720-840) is available` | 720-840 → true |
 | AC3 | `AC3: a blocked room is rejected even when free (660-720)` | blocked, 660-720 → false |
-| AC4 | `AC4 B4: a partial overlap (630-690) is rejected (+ touching before, containing)` | booking 600-660; 630-690 → false; 570-600 → true; 570-690 → false |
-| AC5 | `AC5: an Available check leaves the bookings unchanged` | 660-720 → true, bookings equal the clone taken before |
+| AC4 | `AC4 B4: a partial overlap (630-690) is rejected` (+ touching before, containing, same interval, two bookings) | booking 600-660; 630-690 → false; 570-600 → true; 570-690 → false; 600-660 → false; bookings 600-660 and 720-780, 750-800 → false |
+| AC5 | `AC5: an Available check leaves the bookings unchanged` (+ `AC5: an Unavailable check (630-690) …`, `AC5: checkRoom does not change the catalog`) | 660-720 → true and 630-690 → false, bookings equal the clone taken before each call |
 | F1 | `F1: capacity must be at least the attendees (10 people -> 12 and 20 seats)` | 8/12/20 seats, 10 attendees → [m12, l20] |
-| F2 | `F2: the room must have ALL selected items (projector + whiteboard -> only M12)` | projector + whiteboard → [m12] (l20 has only a projector) |
+| F2 | `F2: the room must have ALL selected items (projector + whiteboard -> only M12)` | projector + whiteboard → [m12] (l20 has only a projector); also `F1+F2: rooms failing only one criterion are excluded`: 10 people + whiteboard → [m12] |
 | F3 | `F3: a blocked room is never available, even with no bookings` | room z blocked, 720-780 → false |
 | F4 | `F4: no room matches 50 attendees, the result is an empty list` | 50 attendees → [] |
 | F5 | `F5: the same request uses each room's own bookings (x busy, y free)` | 630-690: room x (booking 600-660) → false, room y → true |
@@ -312,8 +312,8 @@ Task: list the maintainability risks in this code, each with the file/function i
 | B2 | `AC2 B2: 121 minutes (720-841) is rejected` | 720-841 → false |
 | B3 | `AC4 B3: touching the booking after it ends (660-720) is available` | 660-720 next to 600-660 → true |
 | B4 | `AC4 B4: a partial overlap (630-690) is rejected` | 630-690 → false |
-| B5 | `F1 B5: capacity exactly equal to attendees (8) includes the 8-seat room` | 8 attendees → contains s8 |
-| B6 | `F1 B6: capacity one below attendees (9) excludes the 8-seat room` | 9 attendees → not s8 |
+| B5 | `F1 B5: capacity exactly equal to attendees (8) includes the 8-seat room` | 8 attendees → exactly [s8, m12, l20] |
+| B6 | `F1 B6: capacity one below attendees (9) excludes the 8-seat room` | 9 attendees → exactly [m12, l20] |
 | INT | `INT: filterRooms then checkRoom on the returned rooms (projector, 11:00-12:00)` | 10 attendees + projector → [m12, l20]; 660-720: m12 → true, l20 (blocked) → false, s8 (filtered out) → false |
 
 ### 6.2 Commands
@@ -338,13 +338,13 @@ $ npx vitest run
  RUN  v3.2.7 C:/Temp/claude/s/056868497019/scratchpad/wts04/sis-04/app
 
  ✓ src/checkRoom.test.ts (4 tests) 6ms
- ✓ src/filter.test.ts (6 tests) 6ms
- ✓ src/booking.test.ts (13 tests) 7ms
+ ✓ src/filter.test.ts (7 tests) 6ms
+ ✓ src/booking.test.ts (17 tests) 10ms
 
  Test Files  3 passed (3)
-      Tests  23 passed (23)
-   Start at  22:41:46
-   Duration  866ms (transform 122ms, setup 0ms, collect 225ms, tests 19ms, environment 1ms, prepare 769ms)
+      Tests  28 passed (28)
+   Start at  22:44:20
+   Duration  795ms (transform 113ms, setup 0ms, collect 231ms, tests 21ms, environment 1ms, prepare 712ms)
 ```
 
 ## 7. Quality evaluation (Task 5)
@@ -355,7 +355,7 @@ $ npx vitest run
 
 | Measure | Original | Final | How I obtained it |
 | --- | --- | --- | --- |
-| Automated tests passed / total | 0/0 | 23/23 | The `Tests` lines of the runs in §1.1 (no test files) and §6.3 |
+| Automated tests passed / total | 0/0 | 28/28 | The `Tests` lines of the runs in §1.1 (no test files) and §6.3 |
 | Duplicated logic locations removed | 0 | 3 | The rows of §5.3, each visible in `git diff 19fb407 -- sis-04/app/src` |
 | Code structure: modules and their responsibilities | 3 files in `src`: `App.tsx` (data + rules + UI), `main.tsx`, `index.css` | 6 source files + 3 test files: `rooms.ts`, `booking.ts`, `filter.ts`, `App.tsx`, `main.tsx`, `index.css` | `git ls-files sis-04/app/src` at `19fb407` and at the final commit, read against §5.1 |
 | Remaining limitation | everything untested | No test renders the page: F4's message and F5's re-computation on room switch are shown only by the screenshots (`filter-empty.png`, `switch-a/b.png`), not by an automated test; `toMinutes` does not reject malformed input | Reading the test files: only `canBook`, `checkRoom`, `filterRooms` are called |
@@ -369,69 +369,441 @@ $ npx vitest run
 
 ### 8.1 Exchange 1
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude Code v2.1.332, headless `claude -p --safe-mode --tools "" --no-session-persistence`, model claude-opus-5-5
+**Date:** 2026-12-06
+**Purpose:** Codebase analysis (Task 1) and the improvement plan, from the context message of §2.2 (map, AC1-AC6, F1-F5, the full App.tsx)
 
 **Prompt:**
 
 ```text
-(paste here)
+Context for a code change. Please read all of it before answering.
+
+Repository map (a Smart Campus Room Availability Checker, Vite + React + TypeScript):
+- `app/src/App.tsx` (89 lines): the whole application. Holds the room data (`ROOMS`, 2 rooms: id, name, blocked, bookings), the time helpers `toMinutes` and `fmt`, the form state, and `check()`, which validates the inputs and decides Available / Unavailable (AC1-AC5) inline.
+- `app/src/main.tsx`: mounts `App` into `#root`.
+- `app/src/index.css`: page styles (one `.row` flex layout, result colours).
+- `app/index.html`, `app/vite.config.ts`, `app/tsconfig.json`: Vite + React + TypeScript setup.
+- `app/package.json`: scripts `dev`, `build`, `preview`, `test` (`vitest run`); no test files exist yet.
+
+Acceptance criteria that must keep holding:
+AC1 Reject start ≥ end and requests in the past.
+AC2 Enforce the maximum allowed duration (120 minutes).
+AC3 Reject a blocked room.
+AC4 Reject overlaps; allow bookings that only touch at endpoints.
+AC5 Return Available / Unavailable without changing booking data.
+AC6 Clear, responsive feedback on desktop and mobile.
+
+New feature (room selection): a fictional catalog of at least four rooms, each with ID, name, capacity, equipment list, blocked status and its own bookings. Show only rooms that satisfy the user's requirements. The availability check must use the chosen room's bookings.
+F1 Capacity filter: room capacity must be greater than or equal to the requested attendees.
+F2 Equipment filter: the room must contain ALL selected required items.
+F3 A blocked room cannot be reported as available.
+F4 Show a clear empty state when no rooms match.
+F5 Changing the selected room must refresh the availability result appropriately.
+
+Constraints: fictional data only; no login, payments, live APIs, database, network calls or browser storage. Target layout: src/rooms.ts (Room type + ROOMS), src/booking.ts (canBook({ start, end, now, blocked, bookings }) and checkRoom(rooms, roomId, request)), src/filter.ts (filterRooms(rooms, { attendees, equipment })), the page imports the rules and holds none. Tests with Vitest.
+
+The current App.tsx:
+import { useState } from 'react';
+
+// Starter for SIS #04, for students with no Week 07 / Week 08 project (declare: starter).
+// The availability decision lives INSIDE this component on purpose: your refactoring (Task 3)
+// moves it into src/booking.ts as canBook({ start, end, now, blocked, bookings }), the rooms into
+// src/rooms.ts and the new filter into src/filter.ts, without changing what AC1-AC6 decide.
+
+type Interval = { start: number; end: number };
+type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
+
+const ROOMS: Room[] = [
+  { id: 'a101', name: 'Room A-101', blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'b204', name: 'Room B-204', blocked: false, bookings: [] },
+];
+
+const toMinutes = (value: string) => {
+  const [h, m] = value.split(':').map(Number);
+  return h * 60 + m;
+};
+const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+export default function App() {
+  const [roomId, setRoomId] = useState('a101');
+  const [now, setNow] = useState('09:00');
+  const [blocked, setBlocked] = useState(false);
+  const [start, setStart] = useState('11:00');
+  const [end, setEnd] = useState('12:00');
+  const [endOfDay, setEndOfDay] = useState(false);
+  const [result, setResult] = useState<boolean | null>(null);
+  const [error, setError] = useState('');
+
+  const room = ROOMS.find(r => r.id === roomId)!;
+
+  function check() {
+    setResult(null);
+    if (!start || !now || (!end && !endOfDay)) {
+      setError('Fill in the current time, the start and the end.');
+      return;
+    }
+    const s = toMinutes(start);
+    const e = endOfDay ? 1440 : toMinutes(end);
+    const n = toMinutes(now);
+    if (!(s < e)) {
+      setError('The end time must be after the start time.');
+    } else {
+      setError('');
+    }
+
+    let ok = true;
+    if (!(0 <= s && s < e && e <= 1440)) ok = false;
+    else if (!(s > n)) ok = false;
+    else if (e - s > 120) ok = false;
+    else if (blocked) ok = false;
+    else {
+      for (const b of room.bookings) {
+        if (s < b.end && e > b.start) {
+          ok = false;
+          break;
+        }
+      }
+    }
+    setResult(ok);
+  }
+
+  return (
+    <main className="page">
+      <h1>Smart Campus Room Availability</h1>
+      <div className="row">
+        <label>Room
+          <select value={roomId} onChange={e => setRoomId(e.target.value)}>
+            {ROOMS.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
+        <label>Current time<input type="time" value={now} onChange={e => setNow(e.target.value)} /></label>
+        <label>Start<input type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
+        <label>End<input type="time" value={end} disabled={endOfDay} onChange={e => setEnd(e.target.value)} /></label>
+        <label className="inline"><input type="checkbox" checked={endOfDay} onChange={e => setEndOfDay(e.target.checked)} /> Ends at 24:00</label>
+        <label className="inline"><input type="checkbox" checked={blocked} onChange={e => setBlocked(e.target.checked)} /> Room blocked</label>
+      </div>
+      <button onClick={check}>Check availability</button>
+      {error && <p className="error">{error}</p>}
+      {result !== null && (
+        <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
+      )}
+      <h2>Existing bookings</h2>
+      <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
+    </main>
+  );
+}
+
+Task: list the maintainability risks in this code, each with the file/function it is in and the evidence. Then propose a plan of small, safe steps (smallest first) to add the feature and reach the target layout without breaking AC1-AC6. I want a plan, not a full rewrite: do not write any code yet.
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+  # Maintainability risks
+
+Line numbers refer to the `app/src/App.tsx` you pasted (89 lines).
+
+| # | Risk | Where | Evidence |
+|---|------|-------|----------|
+| R1 | **Business rules live inside the React component.** They can only be exercised by rendering the page, so no unit test can reach them. | `App.tsx` `check()`, :34–63 | Overlap, duration, past and blocked rules are inline `if`s that call `setError`/`setResult` directly. |
+| R2 | **No safety net.** A refactor could silently change AC1–AC5. | `app/package.json` | `test` runs `vitest run`, but no test files exist. Vitest also exits non-zero when it finds no tests. |
+| R3 | **"Blocked" comes from a UI checkbox, not from the room.** The `Room.blocked` field is never read. This directly conflicts with F3. | `App.tsx` :9, :12–13, :25, :53, :78 | `if (blocked)` reads component state. `room.blocked` is unused. The checkbox also stays ticked when you switch rooms. |
+| R4 | **Stale result after changing the room or inputs.** This conflicts with F5 and weakens AC6. | `App.tsx` :23–30, :70 | `setRoomId` does not touch `result`. "Available" stays on screen after you pick a different room. |
+| R5 | **Unsafe room lookup.** Once filtering can hide the selected room, this becomes a crash or wrong-room bug. | `App.tsx` :32 | `ROOMS.find(...)!` uses a non-null assertion. `roomId` is a free string, so nothing keeps it consistent with the list. |
+| R6 | **Duplicated, divergent condition.** The error and the result are decided separately, so both can show at once. | `App.tsx` :43–47 vs :50 | `s < e` is checked twice. When start ≥ end, the user sees an error message *and* a red "Unavailable". |
+| R7 | **Inconsistent feedback.** Only one rule explains itself. | `App.tsx` :36–47 vs :49–62 | Missing fields and start ≥ end produce messages. "Past", "too long", "blocked" and "overlap" give a bare "Unavailable" with no reason (AC6). |
+| R8 | **Magic numbers.** The AC2 limit and the day boundary are scattered. | `App.tsx` :41, :50, :52, :12 | `120`, `1440` (twice), and bookings written as raw minutes (`600`, `660`). |
+| R9 | **Boundary semantics are implicit.** A single-character edit would break an AC unnoticed. | `App.tsx` :51, :52, :56 | Strict `<`/`>` makes touching bookings allowed (AC4). `s > n` rejects a start exactly at "now". `e - s > 120` allows exactly 120. None of this is documented or tested. |
+| R10 | **Input parsing is unchecked.** Correct behaviour on bad input happens by accident. | `App.tsx` `toMinutes`, :16–19 | Malformed input yields `NaN`. Every comparison with `NaN` is false, so the result is "Unavailable" by coincidence, not by design. |
+| R11 | **Data, types and UI share one module.** The `Room` type can't be reused by `booking.ts`/`filter.ts`, and it lacks capacity and equipment. | `App.tsx` :8–14 | The types are local and unexported. `ROOMS` is defined beside the component. |
+| R12 | **Layout won't scale to the new controls.** This is a risk to AC6 on mobile. | `index.css` `.row`; `App.tsx` :68–79 | Six controls already sit in one flex row, and the filters add more. I haven't seen the CSS, so check whether it wraps. |
+| R13 | Minor: index keys and leftover starter comments. | `App.tsx` :86, :3–6 | `key={i}` on the bookings list, and assignment notes left in production code. |
+
+[…]
+
+**Step 0: Baseline.**
+**Step 1: Extract `canBook` as a pure move (R1, R8).**
+**Step 2: Characterization tests for `canBook` (R2, R9).**
+**Step 3: Move data and types to `src/rooms.ts` (R11).**
+**Step 4: Add `checkRoom(rooms, roomId, request)` in `booking.ts`, with tests.**
+**Step 5: Replace the "Room blocked" checkbox with room data (R3, F3).**
+**Step 6: Add `filterRooms` in `src/filter.ts`, with tests (F1, F2).**
+**Step 7: Add the filter UI (F4).**
+**Step 8: Keep the selection and result consistent (R4, R5, F5).**
+**Step 9: Tidy feedback (R6, R7, AC6).**
+**Step 10: Make the layout responsive (R12, AC6).**
+**Step 11: Cleanup (R10, R13).**
+**Step 12 (optional): Component test for F4/F5.**
+[… the bullet points under each step cut …]
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** R12 says "I haven't seen the CSS" - it guessed about the layout. Step 1 names the constants `MAX_DURATION_MIN`/`END_OF_DAY`, while the starter calls the result Available/Unavailable from a boolean. Step 9 (reasons beside the boolean) and step 12 (RTL + jsdom component test) conflict with the fixed `canBook` interface and add dependencies (§3.3).
+**Changes made:** Risks R1, R3, R4, R5, R6 were checked against App.tsx and kept as §3.1 risks 1-5, with my own line numbers (one corrected in 4be7936). The 12 steps were cut to the 8 of §3.2; steps 9 (reason text) and 12 (component test) rejected (§3.3). Constants named `MAX_DURATION` and `DAY_END`.
+**Verified by:** Reading `starter/src/App.tsx` line by line for each cited line; the baseline run (§1.1) for R2; `git log`: a662bd0 (plan) comes before b55fb65 (first change to app/src).
 
 ### 8.2 Exchange 2
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude Code v2.1.332, headless `claude -p --safe-mode --tools "" --no-session-persistence`, model claude-opus-5-5
+**Date:** 2026-12-06
+**Purpose:** Review of the tests written in Exchange 3: does each expected value follow from AC1-AC5 / F1-F5, and which boundaries or assertions are missing
 
 **Prompt:**
 
 ```text
-(paste here)
+Review these Vitest tests for a room-availability checker against the rules below. Do not rewrite the files. For each test, say whether its expected value follows from the rules; then list missing boundaries or weak assertions, each with the rule it concerns.
+
+Rules: AC1 reject start >= end and requests in the past (start must be after now). AC2 at most 120 minutes. AC3 reject a blocked room. AC4 reject overlaps; touching at endpoints is allowed. AC5 return Available/Unavailable without changing booking data. F1 capacity >= attendees. F2 the room has ALL selected equipment. F3 a blocked room is never available. F4 empty result when no room matches. F5 the check uses the selected room's own bookings.
+
+
+===== booking.ts =====
+// booking.ts - the availability rules (AC1-AC5). No React, no room data.
+
+export type Interval = { start: number; end: number };
+
+export const MAX_DURATION = 120; // AC2, minutes
+export const DAY_END = 1440; // 24:00
+
+// start, end, now: minutes after midnight on the same day (600 = 10:00).
+// Returns true (Available) or false (Unavailable). Reads its inputs, never changes them (AC5).
+export function canBook({ start, end, now, blocked, bookings }: {
+  start: number; end: number; now: number; blocked: boolean; bookings: Interval[];
+}): boolean {
+  if (!(0 <= start && start < end && end <= DAY_END)) return false; // AC1
+  if (!(start > now)) return false; // AC1: not in the past, not "now"
+  if (end - start > MAX_DURATION) return false; // AC2
+  if (blocked) return false; // AC3
+  for (const b of bookings) {
+    if (start < b.end && end > b.start) return false; // AC4: strict, touching is allowed
+  }
+  return true;
+}
+
+// Finds the chosen room and decides with THAT room's blocked flag and bookings (F3, F5).
+// An unknown id is not available. Changes nothing (AC5).
+export function checkRoom(
+  rooms: { id: string; blocked: boolean; bookings: Interval[] }[],
+  roomId: string,
+  request: { start: number; end: number; now: number },
+): boolean {
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room) return false;
+  return canBook({ ...request, blocked: room.blocked, bookings: room.bookings });
+}
+
+
+===== filter.ts =====
+// filter.ts - F1 (capacity) and F2 (all selected equipment). Pure, returns a new array.
+import type { Room } from './rooms';
+
+export function filterRooms(rooms: Room[], criteria: { attendees: number; equipment: string[] }): Room[] {
+  return rooms.filter(
+    (room) =>
+      room.capacity >= criteria.attendees && // F1
+      criteria.equipment.every((item) => room.equipment.includes(item)), // F2: all, not any
+  );
+}
+
+===== booking.test.ts =====
+import { describe, expect, test } from 'vitest';
+import { canBook } from './booking';
+
+// Fixed fixture, fresh per test: now 09:00, one booking 10:00-11:00, room not blocked.
+const base = () => ({ now: 540, blocked: false, bookings: [{ start: 600, end: 660 }] });
+
+describe('canBook - AC1-AC5 regression and boundaries', () => {
+  test('AC1: start equal to end (720-720) is rejected', () => {
+    expect(canBook({ ...base(), start: 720, end: 720 })).toBe(false);
+  });
+  test('AC1: reversed interval (750-720) is rejected', () => {
+    expect(canBook({ ...base(), start: 750, end: 720 })).toBe(false);
+  });
+  test('AC1: a request starting before now (480-510, now 540) is rejected', () => {
+    expect(canBook({ ...base(), start: 480, end: 510 })).toBe(false);
+  });
+  test('AC1: a request starting exactly now (540-570) is rejected', () => {
+    expect(canBook({ ...base(), start: 540, end: 570 })).toBe(false);
+  });
+  test('AC1: ending at 24:00 (1380-1440) is available', () => {
+    expect(canBook({ ...base(), start: 1380, end: 1440 })).toBe(true);
+  });
+  test('AC2 B1: exactly 120 minutes (720-840) is available', () => {
+    expect(canBook({ ...base(), start: 720, end: 840 })).toBe(true);
+  });
+  test('AC2 B2: 121 minutes (720-841) is rejected', () => {
+    expect(canBook({ ...base(), start: 720, end: 841 })).toBe(false);
+  });
+  test('AC3: a blocked room is rejected even when free (660-720)', () => {
+    expect(canBook({ ...base(), blocked: true, start: 660, end: 720 })).toBe(false);
+  });
+  test('AC4 B3: touching the booking after it ends (660-720) is available', () => {
+    expect(canBook({ ...base(), start: 660, end: 720 })).toBe(true);
+  });
+  test('AC4: touching the booking before it starts (570-600) is available', () => {
+    expect(canBook({ ...base(), start: 570, end: 600 })).toBe(true);
+  });
+  test('AC4 B4: a partial overlap (630-690) is rejected', () => {
+    expect(canBook({ ...base(), start: 630, end: 690 })).toBe(false);
+  });
+  test('AC4: a request containing the booking (570-690) is rejected', () => {
+    expect(canBook({ ...base(), start: 570, end: 690 })).toBe(false);
+  });
+  test('AC5: an Available check leaves the bookings unchanged', () => {
+    const input = base();
+    const before = structuredClone(input.bookings);
+    expect(canBook({ ...input, start: 660, end: 720 })).toBe(true);
+    expect(input.bookings).toEqual(before);
+  });
+});
+
+===== checkRoom.test.ts =====
+import { expect, test } from 'vitest';
+import { checkRoom } from './booking';
+import type { Room } from './rooms';
+
+// Fixed catalog for these tests only (not the page's ROOMS).
+const catalog = (): Room[] => [
+  { id: 'x', name: 'X', capacity: 10, equipment: ['projector'], blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'y', name: 'Y', capacity: 10, equipment: ['projector'], blocked: false, bookings: [] },
+  { id: 'z', name: 'Z', capacity: 10, equipment: ['projector'], blocked: true, bookings: [] },
+];
+const req = { start: 630, end: 690, now: 540 };
+
+test('F3: a blocked room is never available, even with no bookings', () => {
+  expect(checkRoom(catalog(), 'z', { start: 720, end: 780, now: 540 })).toBe(false);
+});
+test("F5: the same request uses each room's own bookings (x busy, y free)", () => {
+  const rooms = catalog();
+  expect(checkRoom(rooms, 'x', req)).toBe(false);
+  expect(checkRoom(rooms, 'y', req)).toBe(true);
+});
+test('checkRoom: an unknown room id is not available', () => {
+  expect(checkRoom(catalog(), 'nope', { start: 720, end: 780, now: 540 })).toBe(false);
+});
+test('AC5: checkRoom does not change the catalog', () => {
+  const rooms = catalog();
+  const before = structuredClone(rooms);
+  expect(checkRoom(rooms, 'y', req)).toBe(true);
+  expect(rooms).toEqual(before);
+});
+
+===== filter.test.ts =====
+import { expect, test } from 'vitest';
+import { filterRooms } from './filter';
+import { checkRoom } from './booking';
+import type { Room } from './rooms';
+
+// Fixed catalog for these tests only (not the page's ROOMS).
+const catalog = (): Room[] => [
+  { id: 's8', name: 'S8', capacity: 8, equipment: ['whiteboard'], blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'm12', name: 'M12', capacity: 12, equipment: ['projector', 'whiteboard'], blocked: false, bookings: [] },
+  { id: 'l20', name: 'L20', capacity: 20, equipment: ['projector'], blocked: true, bookings: [] },
+];
+const ids = (rooms: Room[]) => rooms.map((r) => r.id);
+
+test('F1: capacity must be at least the attendees (10 people -> 12 and 20 seats)', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 10, equipment: [] }))).toEqual(['m12', 'l20']);
+});
+test('F1 B5: capacity exactly equal to attendees (8) includes the 8-seat room', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 8, equipment: [] }))).toContain('s8');
+});
+test('F1 B6: capacity one below attendees (9) excludes the 8-seat room', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 9, equipment: [] }))).not.toContain('s8');
+});
+test('F2: the room must have ALL selected items (projector + whiteboard -> only M12)', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 1, equipment: ['projector', 'whiteboard'] }))).toEqual(['m12']);
+});
+test('F4: no room matches 50 attendees, the result is an empty list', () => {
+  expect(filterRooms(catalog(), { attendees: 50, equipment: [] })).toEqual([]);
+});
+test('INT: filterRooms then checkRoom on the returned rooms (projector, 11:00-12:00)', () => {
+  const rooms = catalog();
+  const matching = filterRooms(rooms, { attendees: 10, equipment: ['projector'] });
+  expect(ids(matching)).toEqual(['m12', 'l20']);
+  const request = { start: 660, end: 720, now: 540 };
+  expect(checkRoom(matching, 'm12', request)).toBe(true);
+  expect(checkRoom(matching, 'l20', request)).toBe(false); // blocked (F3)
+  expect(checkRoom(matching, 's8', request)).toBe(false); // filtered out: not in the list
+});
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+[… the per-test verdict tables cut; all expected values were judged to follow from the rules except three marked "not in rules" …]
+
+  ## Missing boundaries and weak assertions
+
+  ### AC1
+1. **No positive test just after now.** 540 is rejected, but nothing checks that 541 is accepted. Your nearest accepted start is 570, so a check like `start > now + 29` would pass every test.
+2. **The day-bound behaviour isn't in the rules.** The code rejects `start < 0` and `end > 1440`, but there's no test for the rejection side (for example 1380–1441). That behaviour isn't specified at all. Either add the rule or accept that it's untested.
+
+  ### AC4
+3. **Only one booking in any canBook fixture.** This is the most important gap. A loop that returns `true` after the first non-overlapping booking, or that checks only `bookings[0]`, passes every test. You need a case with two bookings where only the second one overlaps.
+4. **No identical-interval test (600–660).** A common broken overlap check (start inside, or end inside, or strict containment) misses an exact match.
+5. **No "request inside booking" test (615–645)** and **no "overlaps only the start of the booking" test (570–630).** The containment test catches some of these mistakes, but not all of them.
+
+  ### AC5
+6. **Immutability is only checked on the Available path**, in both canBook and checkRoom. The Unavailable path (overlap found while looping over bookings) is where a mutating bug would most likely sit, and it's never checked. Use x/630–690 for checkRoom, or 630–690 with the base fixture for canBook.
+7. **The rule says the function returns "Available/Unavailable".** The functions return booleans, so the label mapping isn't covered by any unit test. If it's tested in the UI, fine. Otherwise it's a gap.
+
+  ### F1
+8. **B6 passes if the filter returns `[]`.** `not.toContain('s8')` alone would accept a filter that rejects everything. Asserting the full result (`['m12','l20']`) would fix that. B5's `toContain` is similarly loose, though the F1 test covers it.
+
+  ### F1 + F2 together
+9. **No room fails exactly one of the two criteria.** No test has a room that is big enough but missing equipment, or equipped but too small, with both criteria non-trivial. INT's s8 fails both. An OR instead of AND is caught today only by the tests with empty equipment.
+
+  ### F3
+10. **The F3 test has no control case.** It doesn't show that the same request on an unblocked, empty room returns `true`. It's implied by the F5 `y` assertion, but not in the same test.
+
+  ### F4
+11. **The empty result is only triggered by capacity.** Nothing produces an empty result through equipment alone (for example `equipment: ['videoconf']`). The page's empty state isn't covered at unit level either.
+
+  ### Unspecified behaviour relied on by tests
+12. Three tests assert behaviour the rules don't define:
+    - the unknown-id test and the INT `s8` assertion (unknown id → unavailable)
+    - the 24:00 test
+    - the F1 and INT tests that include blocked `l20` in the filter results
+
+    Each is either a requirement to write down or an implementation choice to label as such.
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** Item 7 (Available/Unavailable labels) is a page concern, not a gap in the boolean functions. Items 2, 10, 11 add little: 1380-1441 is outside the rules, F3's control is the F5 `y` assertion, F4 via equipment alone is the same `[]` path. Item 12 is right that three tests pin choices the rules do not state.
+**Changes made:** Added in d14967c: AC1 541-571 → true (item 1); two bookings where only the second overlaps (item 3); same interval 600-660 (item 4); AC5 on the Unavailable path (item 6); B5/B6 assert the exact list (item 8); `F1+F2` test with rooms failing only one criterion (item 9). Item 12: the unknown-id and blocked-in-list behaviours (and the 24:00 end) are written down as choices the rules do not state, in app/README.md; the blocked-in-list choice is also in §5.2. Tests: 23 → 28.
+**Verified by:** All 28 pass (§6.3). Mutation check: changing the loop in `canBook` to `bookings.slice(0, 1)` made exactly the new two-booking test fail (1 failed, 27 passed); the original booking.ts was restored and `git diff` was empty.
 
 ### 8.3 Exchange 3
 
-**Tool and model:** (write here)
-**Date:** (write here)
-**Purpose:** (write here)
+**Tool and model:** Claude Code v2.1.332, agentic session in VS Code (file and shell tools), model claude-opus-5-5
+**Date:** 2026-12-06
+**Purpose:** Implementation, refactoring and tests (Tasks 2-4): carrying out the plan of §3.2 step by step, one commit per step
 
 **Prompt:**
 
 ```text
-(paste here)
+No single prompt for this exchange. David's instruction in the session was:
+
+дальше делай
+
+(continue with the overdue assignments, with Claude instead of Bolt.new). The session then worked from the plan in §3.2 and the README of this assignment.
 ```
 
 **Output used:**
 
 ```text
-(paste here)
+The commits it produced, oldest first:
+
+b55fb65 sis-04: extract canBook into src/booking.ts (behaviour unchanged)
+0128857 sis-04: tests for AC1-AC5 and B1-B4 on canBook
+943ee18 sis-04: rooms catalog (5 rooms) and checkRoom, tests first (F3, F5)
+0788946 sis-04: filterRooms, tests first (F1, F2, F4, B5, B6, INT)
+3d8f5b7 sis-04: page uses rooms, filterRooms and checkRoom; blocked comes from the room; empty state; result follows the selected room
+140795b sis-04: app README, diagrams, screenshots
+d14967c sis-04: tests added after the test review (Exchange 2)
 ```
 
-**Problems found:** (write here)
-**Changes made:** (write here)
-**Verified by:** (write here)
+**Problems found:** A first version of the page had a `reason()` helper that repeated the AC1-AC4 conditions to explain the result: a second copy of the rules. The first test set had only one booking in every `canBook` fixture and loose `toContain` assertions (found in Exchange 2).
+**Changes made:** `reason()` removed before 3d8f5b7 (§5.2, third row). Tests strengthened after Exchange 2 (d14967c).
+**Verified by:** `npx vitest run` after every commit (final: 28/28, §6.3); `npx tsc --noEmit -p .` and `npm run build` with no errors; the five screenshots taken with Playwright from the dev server (§4.2); the mutation check in Exchange 2.
 
 ## 9. Checker results and known fails
 
@@ -440,7 +812,7 @@ $ npx vitest run
 
 | Check | Why it still fails |
 | --- | --- |
-| (write here) | (write here) |
+| L10 | Section 10 is David's own reflection, written without the assistant; it was not written yet at the time of this run. (A7 also fails on a local run while the git-ignored `app/node_modules/` is on disk; it is not in the repository, and the run counted here was made with it moved aside.) |
 
 ## 10. AI reflection (Task 6)
 

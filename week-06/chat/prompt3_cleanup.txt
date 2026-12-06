@@ -1,0 +1,1 @@
+Review only the start, end and current-time inputs in index.html and app.js for unnecessary duplication, confusing naming, or UI feedback problems. Suggest one small cleanup. Do not add features or redesign the whole application. Implement it only if it preserves AC1–AC6.

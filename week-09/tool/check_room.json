@@ -4,23 +4,60 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "start": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "Requested start, minutes since midnight (0-1440)." },
-      "end": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "Requested end, minutes since midnight (0-1440); 1440 means 24:00." },
-      "now": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "The current time, minutes since midnight (0-1440). Must be supplied; do not guess." },
-      "blocked": { "type": "boolean", "description": "true if the room is blocked (for example for maintenance)." },
+      "start": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Requested start, minutes since midnight (0-1440)."
+      },
+      "end": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "Requested end, minutes since midnight (0-1440); 1440 means 24:00."
+      },
+      "now": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1440,
+        "description": "The current time, minutes since midnight (0-1440). Must be supplied; do not guess."
+      },
+      "blocked": {
+        "type": "boolean",
+        "description": "true if the room is blocked (for example for maintenance)."
+      },
       "bookings": {
         "type": "array",
         "description": "The room's existing bookings today; an empty list if there are none.",
         "items": {
           "type": "object",
           "properties": {
-            "start": { "type": "integer", "minimum": 0, "maximum": 1440 },
-            "end": { "type": "integer", "minimum": 0, "maximum": 1440 }
+            "start": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1440
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1440
+            }
           },
-          "required": ["start", "end"]
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
         }
       }
     },
-    "required": ["start", "end", "now", "blocked", "bookings"]
+    "required": [
+      "start",
+      "end",
+      "now",
+      "blocked",
+      "bookings"
+    ],
+    "additionalProperties": false
   }
 }

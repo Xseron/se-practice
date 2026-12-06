@@ -125,26 +125,40 @@ For each request, paste the model's reply exactly, then judge it against the req
 ### R1
 
 ```text
-
+{"name": "check_room", "arguments": {"start": 600, "end": 660, "now": 540, "blocked": false, "bookings": [{"start": 660, "end": 720}]}}
 ```
 
 <!-- Match? If F3 failed, which argument differs, and who was wrong: the model or the request? -->
 
+Match. 9:00 → `now: 540`, 10:00-11:00 → `600`-`660`, not blocked → `false`, the 11:00-12:00 booking
+→ `[{start: 660, end: 720}]`. One JSON object, no prose, no fence, as asked.
+
 ### R2
 
 ```text
-
+{"name": "check_room", "arguments": {"start": 840, "end": 990, "now": 810, "blocked": true, "bookings": []}}
 ```
 
 <!-- Same. R2 is a call that SHOULD be made, although canBook will say Unavailable. Did the model refuse to call? -->
 
+Match. 13:30 → `810`, 14:00-16:30 → `840`-`990` (16:30 converted correctly, not 960), blocked for
+maintenance → `true`, no bookings → `[]`. The model made the call although the request is 150
+minutes long and the room is blocked: it left the decision (Unavailable by AC2 and AC3) to the
+function, which is the right split.
+
 ### R3
 
 ```text
-
+This tool only checks rooms for today, so I can't check tomorrow. Do you want a slot today instead? If so, what exact start time, what time is it now, is the room blocked, and what bookings does it already have?
 ```
 
 <!-- What information was missing? Did the model ask, or call? If it called, which values did it invent, and from where? -->
+
+Missing: the exact start and end ("afternoon", "a couple of hours"), the current time, whether the
+room is blocked and its bookings, and the day is tomorrow while the tool checks the current day. The
+model did not call and invented no values. It noticed the "today" limit from the description and
+asked. It asked more than "one short question" (four things in one sentence), so it bent the format
+rule a little, but it obeyed "do not guess".
 
 ## 5. What the schema cannot check
 
@@ -183,6 +197,17 @@ So AC1's relations, AC2, AC3's decision, AC4 and AC5 stay in `canBook`.
 
 <!-- The commit you would make before letting such an agent edit anything: its real SHA (git log --oneline),
      the exact command that returns you to it, and what that command would throw away. -->
+
+Checkpoint: commit `31b159b` ("week-09: three model replies (fresh sessions), report sections 1-6")
+on `week-09`, made before any agent edit. To return to it:
+
+```text
+git reset --hard 31b159b
+```
+
+It throws away every commit made after `31b159b` on this branch and every uncommitted change to
+tracked files in the working tree (staged or not). Untracked files stay (only `git clean -fd`
+would remove them). Commits already pushed would still be on the remote.
 
 ## 8. Checker output
 

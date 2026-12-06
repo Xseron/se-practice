@@ -2,7 +2,6 @@
   "common.skip": "Skip to content",
   "common.newTab": "(opens in a new tab)",
   "common.noLink": "No public link",
-
   "nav.label": "Main navigation",
   "nav.home": "Home",
   "nav.about": "About",
@@ -11,12 +10,9 @@
   "nav.contact": "Contact",
   "nav.privacy": "Privacy",
   "nav.menu": "Menu",
-
   "lang.label": "Language",
-
   "footer.social": "Social links",
-  "footer.note": "No cookies, no trackers. Hand-written HTML, CSS and JavaScript.",
-
+  "footer.note": "This site sets no cookies and has no trackers.",
   "home.metaTitle": "David Torossyan — Go developer",
   "home.metaDesc": "David Torossyan, Go developer at Gamma Technologies and Software Engineering student at KBTU in Almaty. Projects, background and contacts.",
   "home.hello": "Hi, I'm",
@@ -33,7 +29,6 @@
   "home.card2Text": "My studio since 2022: websites, mobile apps, SEO and Telegram bots, from idea to launch.",
   "home.card3Title": "Black Ice hackerspace",
   "home.card3Text": "Resident of an independent lab and community of IT enthusiasts in Almaty.",
-
   "about.metaTitle": "About — David Torossyan",
   "about.metaDesc": "Education at KBTU and the Republican Physics and Mathematics School, Go work at Gamma Technologies, the JaiSite studio and the Black Ice hackerspace.",
   "about.title": "About me",
@@ -61,14 +56,12 @@
   "about.hobbyTitle": "Outside of code",
   "about.hobbyText": "I collect wristwatches.",
   "about.hobbyLink": "More about the hobby",
-
   "projects.metaTitle": "Projects — David Torossyan",
   "projects.metaDesc": "Public projects by David Torossyan: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup and Nairi.",
   "projects.title": "Projects",
   "projects.intro": "Public projects I have worked on. Each card lists the stack and a link where one exists.",
   "projects.stackLabel": "Stack",
   "projects.linkLabel": "Link",
-  "projects.stackUnknown": "not listed yet",
   "projects.cashuallyText": "A personal finance app: import statements from Kaspi, Freedom or Forte and get analytics, budgets, forecasts and multi-currency accounts. In beta.",
   "projects.mochironAuctionText": "An aggregator of Copart and IAAI car auctions with search, CARFAX reports, a delivery cost calculator and logistics to 13+ countries.",
   "projects.mochironCarsText": "A car sales platform with a catalog, filters and a content management system.",
@@ -79,19 +72,16 @@
   "projects.ndaTitle": "Commercial work under NDA",
   "projects.ndaText": "At Gamma Technologies I write Go for cryptographic libraries and VPN infrastructure. Clients, products and code are confidential and are not shown here.",
   "projects.githubText": "More of my code is on GitHub:",
-
   "watches.metaTitle": "Watches — David Torossyan",
-  "watches.metaDesc": "David Torossyan collects wristwatches. Here is what draws him to them and what he looks for in a watch.",
+  "watches.metaDesc": "David Torossyan collects wristwatches: mechanical and automatic movements, Japanese and Swiss watchmaking.",
   "watches.title": "Watches",
-  "watches.intro": "Away from the keyboard, I collect wristwatches. A good watch is a small machine built to keep working for years, and that kind of careful engineering is what draws me to it.",
-  "watches.lookTitle": "What I look for in a watch",
-  "watches.look1": "A movement that is well made and interesting to understand.",
-  "watches.look2": "A dial that is easy to read at a glance.",
-  "watches.look3": "Solid build quality and careful finishing.",
-  "watches.look4": "A design with its own character and history.",
+  "watches.intro": "Away from the keyboard, I collect wristwatches, mostly mechanical ones.",
+  "watches.lookTitle": "What I collect",
+  "watches.look1": "Mechanical movements, especially automatics that wind themselves on the wrist.",
+  "watches.look2": "Japanese watchmaking, such as Seiko and Orient.",
+  "watches.look3": "Swiss watchmaking.",
   "watches.ctaText": "Want to talk about watches?",
   "watches.ctaLink": "Write to me",
-
   "contact.metaTitle": "Contact — David Torossyan",
   "contact.metaDesc": "Write to David Torossyan by e-mail, Telegram, GitHub or LinkedIn, or use the contact form.",
   "contact.title": "Contact",
@@ -121,7 +111,6 @@
   "contact.replyTo": "Reply to: {email}",
   "contact.opened": "Your e-mail app should open now. If nothing happens, use the link below or copy the address above.",
   "contact.openAgain": "Open the prepared e-mail",
-
   "privacy.metaTitle": "Privacy — David Torossyan",
   "privacy.metaDesc": "What this site publishes and stores: only your language choice, no cookies set by the site and no trackers.",
   "privacy.title": "Privacy",
@@ -138,7 +127,6 @@
   "privacy.formText": "The contact form sends nothing to this site and stores nothing. It only opens your own e-mail app with a pre-filled message.",
   "privacy.contactTitle": "Questions",
   "privacy.contactText": "If you have questions about this page, write to me:",
-
   "notfound.metaTitle": "Page not found — David Torossyan",
   "notfound.metaDesc": "This page does not exist.",
   "notfound.title": "Page not found",

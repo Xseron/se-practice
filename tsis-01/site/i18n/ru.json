@@ -2,7 +2,6 @@
   "common.skip": "Перейти к содержимому",
   "common.newTab": "(откроется в новой вкладке)",
   "common.noLink": "Нет публичной ссылки",
-
   "nav.label": "Основная навигация",
   "nav.home": "Главная",
   "nav.about": "Обо мне",
@@ -11,12 +10,9 @@
   "nav.contact": "Контакты",
   "nav.privacy": "Конфиденциальность",
   "nav.menu": "Меню",
-
   "lang.label": "Язык",
-
   "footer.social": "Ссылки на соцсети",
-  "footer.note": "Без cookie и трекеров. HTML, CSS и JavaScript, написанные вручную.",
-
+  "footer.note": "Сайт не ставит cookie и не использует трекеры.",
   "home.metaTitle": "David Torossyan — Go-разработчик",
   "home.metaDesc": "David Torossyan — Go-разработчик в Gamma Technologies и студент КБТУ (программная инженерия) в Алматы. Проекты, опыт и контакты.",
   "home.hello": "Привет, я",
@@ -33,7 +29,6 @@
   "home.card2Text": "Моя студия с 2022 года: сайты, мобильные приложения, SEO и Telegram-боты — от идеи до запуска.",
   "home.card3Title": "Хакерспейс Black Ice",
   "home.card3Text": "Резидент независимой лаборатории и сообщества IT-энтузиастов в Алматы.",
-
   "about.metaTitle": "Обо мне — David Torossyan",
   "about.metaDesc": "Учёба в КБТУ и РФМШ, работа на Go в Gamma Technologies, студия JaiSite и хакерспейс Black Ice.",
   "about.title": "Обо мне",
@@ -61,14 +56,12 @@
   "about.hobbyTitle": "Вне кода",
   "about.hobbyText": "Коллекционирую наручные часы.",
   "about.hobbyLink": "Подробнее об увлечении",
-
   "projects.metaTitle": "Проекты — David Torossyan",
   "projects.metaDesc": "Публичные проекты David Torossyan: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup и Nairi.",
   "projects.title": "Проекты",
   "projects.intro": "Публичные проекты, над которыми я работал. В каждой карточке — стек и ссылка, если она есть.",
   "projects.stackLabel": "Стек",
   "projects.linkLabel": "Ссылка",
-  "projects.stackUnknown": "пока не указан",
   "projects.cashuallyText": "Приложение для личных финансов: импорт выписок из Kaspi, Freedom или Forte, аналитика, бюджеты, прогнозы и мультивалютные счета. Сейчас в бета-версии.",
   "projects.mochironAuctionText": "Агрегатор автоаукционов Copart и IAAI: поиск, отчёты CARFAX, калькулятор стоимости доставки и логистика в 13+ стран.",
   "projects.mochironCarsText": "Платформа продажи автомобилей с каталогом, фильтрами и системой управления контентом.",
@@ -79,19 +72,16 @@
   "projects.ndaTitle": "Коммерческая работа под NDA",
   "projects.ndaText": "В Gamma Technologies я пишу на Go криптографические библиотеки и VPN-инфраструктуру. Клиенты, продукты и код конфиденциальны и здесь не показаны.",
   "projects.githubText": "Больше моего кода — на GitHub:",
-
   "watches.metaTitle": "Часы — David Torossyan",
-  "watches.metaDesc": "David Torossyan коллекционирует наручные часы. Что его в них привлекает и на что он смотрит в часах.",
+  "watches.metaDesc": "David Torossyan коллекционирует наручные часы: механика и автоподзавод, японские и швейцарские часы.",
   "watches.title": "Часы",
-  "watches.intro": "Вне работы за клавиатурой я коллекционирую наручные часы. Хорошие часы — это маленький механизм, рассчитанный на годы работы, и именно такая продуманная инженерия меня в них привлекает.",
-  "watches.lookTitle": "На что я смотрю в часах",
-  "watches.look1": "Механизм: качественно сделанный и интересный для изучения.",
-  "watches.look2": "Циферблат, который легко читается с одного взгляда.",
-  "watches.look3": "Надёжная сборка и аккуратная отделка.",
-  "watches.look4": "Дизайн со своим характером и историей.",
+  "watches.intro": "Вне работы за клавиатурой я коллекционирую наручные часы, в основном механические.",
+  "watches.lookTitle": "Что я собираю",
+  "watches.look1": "Механические механизмы, особенно с автоподзаводом, который заводится на руке.",
+  "watches.look2": "Японские часы, например Seiko и Orient.",
+  "watches.look3": "Швейцарские часы.",
   "watches.ctaText": "Хотите поговорить о часах?",
   "watches.ctaLink": "Напишите мне",
-
   "contact.metaTitle": "Контакты — David Torossyan",
   "contact.metaDesc": "Напишите David Torossyan на e-mail, в Telegram, GitHub или LinkedIn — или через форму обратной связи.",
   "contact.title": "Контакты",
@@ -121,7 +111,6 @@
   "contact.replyTo": "Ответить на: {email}",
   "contact.opened": "Сейчас должен открыться почтовый клиент. Если ничего не произошло, воспользуйтесь ссылкой ниже или скопируйте адрес выше.",
   "contact.openAgain": "Открыть подготовленное письмо",
-
   "privacy.metaTitle": "Конфиденциальность — David Torossyan",
   "privacy.metaDesc": "Что сайт публикует и хранит: только выбранный язык; сайт не ставит cookie и не использует трекеры.",
   "privacy.title": "Конфиденциальность",
@@ -138,7 +127,6 @@
   "privacy.formText": "Форма обратной связи ничего не отправляет на сайт и ничего не хранит. Она лишь открывает ваш почтовый клиент с заполненным письмом.",
   "privacy.contactTitle": "Вопросы",
   "privacy.contactText": "Если у вас есть вопросы об этой странице, напишите мне:",
-
   "notfound.metaTitle": "Страница не найдена — David Torossyan",
   "notfound.metaDesc": "Такой страницы нет.",
   "notfound.title": "Страница не найдена",

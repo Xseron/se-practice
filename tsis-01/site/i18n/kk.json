@@ -2,7 +2,6 @@
   "common.skip": "Негізгі мазмұнға өту",
   "common.newTab": "(жаңа қойындыда ашылады)",
   "common.noLink": "Ашық сілтеме жоқ",
-
   "nav.label": "Негізгі навигация",
   "nav.home": "Басты бет",
   "nav.about": "Мен туралы",
@@ -11,12 +10,9 @@
   "nav.contact": "Байланыс",
   "nav.privacy": "Құпиялылық",
   "nav.menu": "Мәзір",
-
   "lang.label": "Тіл",
-
   "footer.social": "Әлеуметтік желілер",
-  "footer.note": "Cookie де, трекер де жоқ. HTML, CSS және JavaScript қолмен жазылған.",
-
+  "footer.note": "Сайт cookie орнатпайды және трекер қолданбайды.",
   "home.metaTitle": "David Torossyan — Go әзірлеушісі",
   "home.metaDesc": "David Torossyan — Gamma Technologies компаниясындағы Go әзірлеушісі және ҚБТУ студенті (бағдарламалық инженерия), Алматы. Жобалар, тәжірибе және байланыс.",
   "home.hello": "Сәлем, мен",
@@ -33,7 +29,6 @@
   "home.card2Text": "2022 жылдан бері менің студиям: сайттар, мобильді қосымшалар, SEO және Telegram боттары — идеядан іске қосуға дейін.",
   "home.card3Title": "Black Ice хакерспейсі",
   "home.card3Text": "Алматыдағы IT әуесқойларының тәуелсіз зертханасы мен қауымдастығының резиденті.",
-
   "about.metaTitle": "Мен туралы — David Torossyan",
   "about.metaDesc": "ҚБТУ мен Республикалық физика-математика мектебіндегі оқу, Gamma Technologies компаниясындағы Go бойынша жұмыс, JaiSite студиясы және Black Ice хакерспейсі.",
   "about.title": "Мен туралы",
@@ -61,14 +56,12 @@
   "about.hobbyTitle": "Кодтан тыс",
   "about.hobbyText": "Қол сағаттарын жинаймын.",
   "about.hobbyLink": "Хоббиім туралы толығырақ",
-
   "projects.metaTitle": "Жобалар — David Torossyan",
   "projects.metaDesc": "Ашық жобалар: Cashually, Mochiron Auction, Mochiron Cars, JaiSite, Analizy Prosto, Alma Cup және Nairi. Авторы — David Torossyan.",
   "projects.title": "Жобалар",
   "projects.intro": "Мен жұмыс істеген ашық жобалар. Әр карточкада стек пен сілтеме (бар болса) көрсетілген.",
   "projects.stackLabel": "Стек",
   "projects.linkLabel": "Сілтеме",
-  "projects.stackUnknown": "әзірге көрсетілмеген",
   "projects.cashuallyText": "Жеке қаржыға арналған қосымша: Kaspi, Freedom немесе Forte шот үзінділерін жүктеп, талдау, бюджет, болжам және мультивалюталық шоттар алыңыз. Қазір бета нұсқада.",
   "projects.mochironAuctionText": "Copart және IAAI автоаукциондарының агрегаторы: іздеу, CARFAX есептері, жеткізу құнының калькуляторы және 13-тен астам елге логистика.",
   "projects.mochironCarsText": "Каталогы, сүзгілері және контентті басқару жүйесі бар автокөлік сату платформасы.",
@@ -79,19 +72,16 @@
   "projects.ndaTitle": "NDA бойынша коммерциялық жұмыс",
   "projects.ndaText": "Gamma Technologies компаниясында Go тілінде криптографиялық кітапханалар мен VPN инфрақұрылымын жазамын. Клиенттер, өнімдер мен код құпия, сондықтан мұнда көрсетілмейді.",
   "projects.githubText": "Басқа кодтарым GitHub-та:",
-
   "watches.metaTitle": "Сағаттар — David Torossyan",
-  "watches.metaDesc": "David Torossyan қол сағаттарын жинайды. Оны не қызықтыратыны және сағаттан не іздейтіні туралы.",
+  "watches.metaDesc": "David Torossyan қол сағаттарын жинайды: механика және автоқұрау, жапон және швейцар сағаттары.",
   "watches.title": "Сағаттар",
-  "watches.intro": "Пернетақтадан тыс кезде қол сағаттарын жинаймын. Жақсы сағат — жылдар бойы жұмыс істеуге арналған кішкентай механизм, мені дәл осындай мұқият инженерия қызықтырады.",
-  "watches.lookTitle": "Сағаттан не іздеймін",
-  "watches.look1": "Сапалы жасалған әрі түсінуге қызықты механизм.",
-  "watches.look2": "Бір қарағаннан оңай оқылатын циферблат.",
-  "watches.look3": "Берік құрастыру мен мұқият өңдеу.",
-  "watches.look4": "Өз мінезі мен тарихы бар дизайн.",
+  "watches.intro": "Пернетақтадан тыс кезде қол сағаттарын жинаймын, көбіне механикалық сағаттарды.",
+  "watches.lookTitle": "Не жинаймын",
+  "watches.look1": "Механикалық механизмдер, әсіресе қолда өзі бұралатын автоқұрау.",
+  "watches.look2": "Жапон сағаттары, мысалы Seiko және Orient.",
+  "watches.look3": "Швейцар сағаттары.",
   "watches.ctaText": "Сағаттар туралы сөйлескіңіз келе ме?",
   "watches.ctaLink": "Маған жазыңыз",
-
   "contact.metaTitle": "Байланыс — David Torossyan",
   "contact.metaDesc": "Байланыс: e-mail, Telegram, GitHub, LinkedIn және хат жазу формасы.",
   "contact.title": "Байланыс",
@@ -121,7 +111,6 @@
   "contact.replyTo": "Жауап беру мекенжайы: {email}",
   "contact.opened": "Қазір пошта қолданбасы ашылуы керек. Ештеңе болмаса, төмендегі сілтемені пайдаланыңыз немесе жоғарыдағы мекенжайды көшіріңіз.",
   "contact.openAgain": "Дайын хатты ашу",
-
   "privacy.metaTitle": "Құпиялылық — David Torossyan",
   "privacy.metaDesc": "Сайт нені жариялайды және сақтайды: тек таңдалған тіл; сайт cookie орнатпайды және трекер қолданбайды.",
   "privacy.title": "Құпиялылық",
@@ -138,7 +127,6 @@
   "privacy.formText": "Байланыс формасы сайтқа ештеңе жібермейді және ештеңе сақтамайды. Ол тек өз пошта қолданбаңызды толтырылған хатпен ашады.",
   "privacy.contactTitle": "Сұрақтар",
   "privacy.contactText": "Осы бет туралы сұрақтарыңыз болса, маған жазыңыз:",
-
   "notfound.metaTitle": "Бет табылмады — David Torossyan",
   "notfound.metaDesc": "Мұндай бет жоқ.",
   "notfound.title": "Бет табылмады",

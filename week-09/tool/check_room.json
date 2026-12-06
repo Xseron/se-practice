@@ -1,9 +1,26 @@
 {
-  "name": "",
-  "description": "",
+  "name": "check_room",
+  "description": "Checks whether one room can be booked for a requested time interval on the current day. All times are whole minutes since midnight, from 0 to 1440 (10:00 = 600, 24:00 = 1440). Returns Available or Unavailable: the interval must start after the current time, end after it starts, last at most 120 minutes, and not overlap an existing booking (touching is fine); a blocked room is always Unavailable. This tool only checks. It does not save, create, change or cancel any booking.",
   "inputSchema": {
     "type": "object",
-    "properties": {},
-    "required": []
+    "properties": {
+      "start": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "Requested start, minutes since midnight (0-1440)." },
+      "end": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "Requested end, minutes since midnight (0-1440); 1440 means 24:00." },
+      "now": { "type": "integer", "minimum": 0, "maximum": 1440, "description": "The current time, minutes since midnight (0-1440). Must be supplied; do not guess." },
+      "blocked": { "type": "boolean", "description": "true if the room is blocked (for example for maintenance)." },
+      "bookings": {
+        "type": "array",
+        "description": "The room's existing bookings today; an empty list if there are none.",
+        "items": {
+          "type": "object",
+          "properties": {
+            "start": { "type": "integer", "minimum": 0, "maximum": 1440 },
+            "end": { "type": "integer", "minimum": 0, "maximum": 1440 }
+          },
+          "required": ["start", "end"]
+        }
+      }
+    },
+    "required": ["start", "end", "now", "blocked", "bookings"]
   }
 }

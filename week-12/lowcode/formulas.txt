@@ -1,0 +1,45 @@
+Check.A1	Smart Campus availability - Room A-101 (fictional)
+Check.A2	Inputs (type here)
+Check.D2	Helpers
+Check.A3	now
+Check.B3	'09:00
+Check.D3	nowMin
+Check.E3	=IF(ISNA(REGEX(B3;"^([01][0-9]|2[0-3]):[0-5][0-9]$"));-1;VALUE(LEFT(B3;2))*60+VALUE(RIGHT(B3;2)))
+Check.A4	start
+Check.B4	'11:30
+Check.D4	startMin
+Check.E4	=IF(ISNA(REGEX(B4;"^([01][0-9]|2[0-3]):[0-5][0-9]$"));-1;VALUE(LEFT(B4;2))*60+VALUE(RIGHT(B4;2)))
+Check.A5	durationMinutes
+Check.B5	'60
+Check.D5	duration
+Check.E5	=IF(ISNA(REGEX(TRIM(B5);"^[+-]?[0-9]+$"));"";VALUE(TRIM(B5)))
+Check.A6	roomBlocked
+Check.B6	no
+Check.D6	endMin
+Check.E6	=IF(OR(E4<0;E5="");"";E4+E5)
+Check.D7	overlapCount
+Check.E7	=IF(E6="";0;SUMPRODUCT((E4<Bookings.E2:E3)*(E6>Bookings.D2:D3)))
+Check.A8	Outputs (formulas)
+Check.D8	overlapWith
+Check.E8	=IF(E7=0;"";IF(AND(E4<Bookings.E2;E6>Bookings.D2);Bookings.A2&" "&Bookings.B2&"-"&Bookings.C2;Bookings.A3&" "&Bookings.B3&"-"&Bookings.C3))
+Check.A9	isAvailable
+Check.B9	=IF(B10="available";"true";"false")
+Check.A10	reasonCode
+Check.B10	=IF(OR(E3<0;E4<0;E5="";E5<=0;E6>1440);"invalid_time";IF(E4<=E3;"past_time";IF(E5>120;"too_long";IF(B6="yes";"room_blocked";IF(E7>0;"overlap";"available")))))
+Check.A11	message
+Check.B11	=IF(B10="invalid_time";"Enter a duration from 1 to 120 minutes as a whole number, times as HH:MM, ending by 24:00.";IF(B10="past_time";"Choose a start time later than now ("&B3&").";IF(B10="too_long";"A booking can last at most 120 minutes.";IF(B10="room_blocked";"Room A-101 is blocked.";IF(B10="overlap";"Overlaps the existing booking "&E8&".";"Room A-101 is available "&B4&"-"&TEXT(E6/1440;"[HH]:MM")&".")))))
+Bookings.A1	id
+Bookings.B1	start
+Bookings.C1	end
+Bookings.D1	startMin
+Bookings.E1	endMin
+Bookings.A2	B1
+Bookings.B2	'10:00
+Bookings.C2	'11:00
+Bookings.D2	=VALUE(LEFT(B2;2))*60+VALUE(RIGHT(B2;2))
+Bookings.E2	=VALUE(LEFT(C2;2))*60+VALUE(RIGHT(C2;2))
+Bookings.A3	B2
+Bookings.B3	'14:00
+Bookings.C3	'15:00
+Bookings.D3	=VALUE(LEFT(B3;2))*60+VALUE(RIGHT(B3;2))
+Bookings.E3	=VALUE(LEFT(C3;2))*60+VALUE(RIGHT(C3;2))

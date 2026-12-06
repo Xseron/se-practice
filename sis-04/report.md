@@ -14,13 +14,13 @@
 
 | Item | Value |
 | --- | --- |
-| Assistant (tool) | (write here) |
-| Assistant model | (write here) |
-| Starting point | (write here) |
-| Baseline commit | (write here) |
-| Language (ts or js) | (write here) |
-| Vitest version | (write here) |
-| Where I ran the tests | (write here) |
+| Assistant (tool) | Claude Code v2.1.332: headless `claude -p --safe-mode --tools "" --no-session-persistence` for the analysis and plan exchanges; the agentic Claude Code session (VS Code) for the code, tests and report, at David's request (AI_USAGE.md) |
+| Assistant model | claude-opus-5-5 |
+| Starting point | starter |
+| Baseline commit | 19fb407 |
+| Language (ts or js) | ts |
+| Vitest version | 3.2.7 |
+| Where I ran the tests | David's Windows 10 PC, Node.js v22.16.0, `npx vitest run` in `sis-04/app` |
 
 ### 1.1 Baseline run
 
@@ -29,7 +29,13 @@
      "No test files found". That is your honest "original" number, 0/0. -->
 
 ```text
-(paste here)
+$ npx vitest run
+ RUN  v3.2.7 C:/Temp/claude/s/056868497019/scratchpad/wts04/sis-04/app
+
+No test files found, exiting with code 1
+
+include: **/*.{test,spec}.?(c|m)[jt]s?(x)
+exclude:  **/node_modules/**, **/dist/**, **/cypress/**, **/.{idea,git,cache,output,temp}/**, **/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build,eslint,prettier}.config.*
 ```
 
 ## 2. Context for the assistant
@@ -40,7 +46,11 @@
      they do. A tree is fine:  src/App.tsx — the page, holds the rooms and the form … -->
 
 ```text
-(paste here)
+- `app/src/App.tsx` (89 lines): the whole application. Holds the room data (`ROOMS`, 2 rooms: id, name, blocked, bookings), the time helpers `toMinutes` and `fmt`, the form state, and `check()`, which validates the inputs and decides Available / Unavailable (AC1-AC5) inline.
+- `app/src/main.tsx`: mounts `App` into `#root`.
+- `app/src/index.css`: page styles (one `.row` flex layout, result colours).
+- `app/index.html`, `app/vite.config.ts`, `app/tsconfig.json`: Vite + React + TypeScript setup.
+- `app/package.json`: scripts `dev`, `build`, `preview`, `test` (`vitest run`); no test files exist yet.
 ```
 
 ### 2.2 The context message as sent
@@ -48,8 +58,128 @@
 <!-- The whole first message of your analysis chat: the map, AC1–AC6, F1–F5 and the constraints
      (no login, payments, live APIs or database; fictional data only). Unedited. -->
 
+Sent to a fresh headless session (`chat/prompt1_analysis.txt`); the answer is `chat/resp1_analysis.md`
+(exchange 1 in §8).
+
 ```text
-(paste here)
+Context for a code change. Please read all of it before answering.
+
+Repository map (a Smart Campus Room Availability Checker, Vite + React + TypeScript):
+- `app/src/App.tsx` (89 lines): the whole application. Holds the room data (`ROOMS`, 2 rooms: id, name, blocked, bookings), the time helpers `toMinutes` and `fmt`, the form state, and `check()`, which validates the inputs and decides Available / Unavailable (AC1-AC5) inline.
+- `app/src/main.tsx`: mounts `App` into `#root`.
+- `app/src/index.css`: page styles (one `.row` flex layout, result colours).
+- `app/index.html`, `app/vite.config.ts`, `app/tsconfig.json`: Vite + React + TypeScript setup.
+- `app/package.json`: scripts `dev`, `build`, `preview`, `test` (`vitest run`); no test files exist yet.
+
+Acceptance criteria that must keep holding:
+AC1 Reject start ≥ end and requests in the past.
+AC2 Enforce the maximum allowed duration (120 minutes).
+AC3 Reject a blocked room.
+AC4 Reject overlaps; allow bookings that only touch at endpoints.
+AC5 Return Available / Unavailable without changing booking data.
+AC6 Clear, responsive feedback on desktop and mobile.
+
+New feature (room selection): a fictional catalog of at least four rooms, each with ID, name, capacity, equipment list, blocked status and its own bookings. Show only rooms that satisfy the user's requirements. The availability check must use the chosen room's bookings.
+F1 Capacity filter: room capacity must be greater than or equal to the requested attendees.
+F2 Equipment filter: the room must contain ALL selected required items.
+F3 A blocked room cannot be reported as available.
+F4 Show a clear empty state when no rooms match.
+F5 Changing the selected room must refresh the availability result appropriately.
+
+Constraints: fictional data only; no login, payments, live APIs, database, network calls or browser storage. Target layout: src/rooms.ts (Room type + ROOMS), src/booking.ts (canBook({ start, end, now, blocked, bookings }) and checkRoom(rooms, roomId, request)), src/filter.ts (filterRooms(rooms, { attendees, equipment })), the page imports the rules and holds none. Tests with Vitest.
+
+The current App.tsx:
+import { useState } from 'react';
+
+// Starter for SIS #04, for students with no Week 07 / Week 08 project (declare: starter).
+// The availability decision lives INSIDE this component on purpose: your refactoring (Task 3)
+// moves it into src/booking.ts as canBook({ start, end, now, blocked, bookings }), the rooms into
+// src/rooms.ts and the new filter into src/filter.ts, without changing what AC1-AC6 decide.
+
+type Interval = { start: number; end: number };
+type Room = { id: string; name: string; blocked: boolean; bookings: Interval[] };
+
+const ROOMS: Room[] = [
+  { id: 'a101', name: 'Room A-101', blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'b204', name: 'Room B-204', blocked: false, bookings: [] },
+];
+
+const toMinutes = (value: string) => {
+  const [h, m] = value.split(':').map(Number);
+  return h * 60 + m;
+};
+const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+export default function App() {
+  const [roomId, setRoomId] = useState('a101');
+  const [now, setNow] = useState('09:00');
+  const [blocked, setBlocked] = useState(false);
+  const [start, setStart] = useState('11:00');
+  const [end, setEnd] = useState('12:00');
+  const [endOfDay, setEndOfDay] = useState(false);
+  const [result, setResult] = useState<boolean | null>(null);
+  const [error, setError] = useState('');
+
+  const room = ROOMS.find(r => r.id === roomId)!;
+
+  function check() {
+    setResult(null);
+    if (!start || !now || (!end && !endOfDay)) {
+      setError('Fill in the current time, the start and the end.');
+      return;
+    }
+    const s = toMinutes(start);
+    const e = endOfDay ? 1440 : toMinutes(end);
+    const n = toMinutes(now);
+    if (!(s < e)) {
+      setError('The end time must be after the start time.');
+    } else {
+      setError('');
+    }
+
+    let ok = true;
+    if (!(0 <= s && s < e && e <= 1440)) ok = false;
+    else if (!(s > n)) ok = false;
+    else if (e - s > 120) ok = false;
+    else if (blocked) ok = false;
+    else {
+      for (const b of room.bookings) {
+        if (s < b.end && e > b.start) {
+          ok = false;
+          break;
+        }
+      }
+    }
+    setResult(ok);
+  }
+
+  return (
+    <main className="page">
+      <h1>Smart Campus Room Availability</h1>
+      <div className="row">
+        <label>Room
+          <select value={roomId} onChange={e => setRoomId(e.target.value)}>
+            {ROOMS.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
+        <label>Current time<input type="time" value={now} onChange={e => setNow(e.target.value)} /></label>
+        <label>Start<input type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
+        <label>End<input type="time" value={end} disabled={endOfDay} onChange={e => setEnd(e.target.value)} /></label>
+        <label className="inline"><input type="checkbox" checked={endOfDay} onChange={e => setEndOfDay(e.target.checked)} /> Ends at 24:00</label>
+        <label className="inline"><input type="checkbox" checked={blocked} onChange={e => setBlocked(e.target.checked)} /> Room blocked</label>
+      </div>
+      <button onClick={check}>Check availability</button>
+      {error && <p className="error">{error}</p>}
+      {result !== null && (
+        <p className={`result ${result ? 'available' : 'unavailable'}`}>{result ? 'Available' : 'Unavailable'}</p>
+      )}
+      <h2>Existing bookings</h2>
+      <ul>{room.bookings.length ? room.bookings.map((b, i) => <li key={i}>{fmt(b.start)}–{fmt(b.end)}</li>) : <li>none</li>}</ul>
+    </main>
+  );
+}
+
+Task: list the maintainability risks in this code, each with the file/function it is in and the evidence. Then propose a plan of small, safe steps (smallest first) to add the feature and reach the target layout without breaking AC1-AC6. I want a plan, not a full rewrite: do not write any code yet.
 ```
 
 ## 3. Codebase analysis (Task 1)
@@ -62,24 +192,32 @@
 
 | # | Risk | Where (file / function) | Evidence | Priority |
 | --- | --- | --- | --- | --- |
-| 1 | (write here) | (write here) | (write here) | High / Medium / Low |
-| 2 | (write here) | (write here) | (write here) | High / Medium / Low |
-| 3 | (write here) | (write here) | (write here) | High / Medium / Low |
+| 1 | The AC1-AC5 decision is inline in the component, so no unit test can reach it | `src/App.tsx`, `check()` | Lines 49-62 decide `ok` with inline `if`s and end in `setResult(ok)`; there is no exported function and no test file (baseline run: "No test files found") | High |
+| 2 | "Blocked" is a page checkbox, not a property of the room: `Room.blocked` is never read, and the tick stays when the room changes, so F3 cannot hold per room | `src/App.tsx`, `check()` and the `blocked` state | `const [blocked, setBlocked] = useState(false)` (line 25), `else if (blocked) ok = false;` (line 53); `room.blocked` appears nowhere in `check()` | High |
+| 3 | The result is not cleared or recomputed when the room changes: "Available" for one room stays on screen after picking another (F5) | `src/App.tsx`, the room `<select>` `onChange` | `onChange={e => setRoomId(e.target.value)}` (line 72) does not touch `result` | High |
+| 4 | `start < end` is checked twice, for the message and for the decision, so both an error and "Unavailable" show together | `src/App.tsx`, `check()` | `if (!(s < e))` at line 43 and again inside `!(0 <= s && s < e && e <= 1440)` at line 50 | Medium |
+| 5 | The room lookup uses a non-null assertion; once a filter can hide the selected room, `room` can be undefined | `src/App.tsx`, `const room = ROOMS.find(...)!` | line 32 | Medium |
 
 ### 3.2 Improvement plan — before editing
 
 <!-- Numbered, in the order you will do it, smallest safe step first. Written BEFORE you change
      code: the commit that adds this section comes before the commit that changes app/src. -->
 
-1. (write here)
-2. (write here)
-3. (write here)
+1. Extract `canBook({ start, end, now, blocked, bookings })` into `src/booking.ts`, copying the conditions of `check()` unchanged; the page calls it.
+2. Add tests for AC1-AC5 and B1-B4 against `canBook`, from the criteria (not from the code), and run them green before anything else moves.
+3. Move `Room` and `ROOMS` into `src/rooms.ts`; add `capacity` and `equipment`; grow the catalog to five fictional rooms (one blocked).
+4. Add `checkRoom(rooms, roomId, request)` to `src/booking.ts`, test first (F3, F5 and an unknown id).
+5. Replace the "Room blocked" checkbox with the room's own `blocked` (risk 2, F3).
+6. Add `filterRooms` in `src/filter.ts`, test first (F1, F2, B5, B6, F4), then the filter controls and the empty state in the page.
+7. Keep the selection valid when the filter hides it, and recompute the result for the selected room on every change (risk 3, risk 5, F5); add the INT test.
+8. Show one message, either the input error or the result (risk 4); responsive layout for the new controls (AC6); `app/README.md`; diagrams.
 
 ### 3.3 One AI suggestion I rejected or modified
 
 | Suggestion (as the assistant made it) | Decision | Why — with the AC, F-rule, test or file behind it |
 | --- | --- | --- |
-| (write here) | Rejected / Modified | (write here) |
+| "Optionally have the rules return a reason (\"in the past\", \"exceeds 120 min\", \"blocked\", \"overlaps 10:00–11:00\") alongside the boolean." (plan step 9) | Rejected | The interface of `canBook` is fixed as returning a boolean, "unchanged from Practice #07/#08" (README §7), and the checker reads it (A1, A6). A reason object would change every caller and every test. AC6 is met instead by one clear message in the page (plan step 8). |
+| "Step 12 (optional): Component test for F4/F5. This needs new dev dependencies (`@testing-library/react`, `jsdom`)" | Rejected | INT is satisfied without new packages by a test that calls `filterRooms` and then `checkRoom` on its result (README §9 allows either); F4 is tested on `filterRooms` returning `[]`. Fewer dependencies, smaller supply chain. |
 
 ## 4. Feature extension (Task 2)
 

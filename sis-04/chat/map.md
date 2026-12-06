@@ -1,0 +1,5 @@
+- `app/src/App.tsx` (89 lines): the whole application. Holds the room data (`ROOMS`, 2 rooms: id, name, blocked, bookings), the time helpers `toMinutes` and `fmt`, the form state, and `check()`, which validates the inputs and decides Available / Unavailable (AC1-AC5) inline.
+- `app/src/main.tsx`: mounts `App` into `#root`.
+- `app/src/index.css`: page styles (one `.row` flex layout, result colours).
+- `app/index.html`, `app/vite.config.ts`, `app/tsconfig.json`: Vite + React + TypeScript setup.
+- `app/package.json`: scripts `dev`, `build`, `preview`, `test` (`vitest run`); no test files exist yet.

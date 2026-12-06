@@ -31,3 +31,4 @@ export function checkRoom(
   if (!room) return false;
   return canBook({ ...request, blocked: room.blocked, bookings: room.bookings });
 }
+

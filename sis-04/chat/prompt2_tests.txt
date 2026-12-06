@@ -1,0 +1,174 @@
+Review these Vitest tests for a room-availability checker against the rules below. Do not rewrite the files. For each test, say whether its expected value follows from the rules; then list missing boundaries or weak assertions, each with the rule it concerns.
+
+Rules: AC1 reject start >= end and requests in the past (start must be after now). AC2 at most 120 minutes. AC3 reject a blocked room. AC4 reject overlaps; touching at endpoints is allowed. AC5 return Available/Unavailable without changing booking data. F1 capacity >= attendees. F2 the room has ALL selected equipment. F3 a blocked room is never available. F4 empty result when no room matches. F5 the check uses the selected room's own bookings.
+
+
+===== booking.ts =====
+// booking.ts - the availability rules (AC1-AC5). No React, no room data.
+
+export type Interval = { start: number; end: number };
+
+export const MAX_DURATION = 120; // AC2, minutes
+export const DAY_END = 1440; // 24:00
+
+// start, end, now: minutes after midnight on the same day (600 = 10:00).
+// Returns true (Available) or false (Unavailable). Reads its inputs, never changes them (AC5).
+export function canBook({ start, end, now, blocked, bookings }: {
+  start: number; end: number; now: number; blocked: boolean; bookings: Interval[];
+}): boolean {
+  if (!(0 <= start && start < end && end <= DAY_END)) return false; // AC1
+  if (!(start > now)) return false; // AC1: not in the past, not "now"
+  if (end - start > MAX_DURATION) return false; // AC2
+  if (blocked) return false; // AC3
+  for (const b of bookings) {
+    if (start < b.end && end > b.start) return false; // AC4: strict, touching is allowed
+  }
+  return true;
+}
+
+// Finds the chosen room and decides with THAT room's blocked flag and bookings (F3, F5).
+// An unknown id is not available. Changes nothing (AC5).
+export function checkRoom(
+  rooms: { id: string; blocked: boolean; bookings: Interval[] }[],
+  roomId: string,
+  request: { start: number; end: number; now: number },
+): boolean {
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room) return false;
+  return canBook({ ...request, blocked: room.blocked, bookings: room.bookings });
+}
+
+
+===== filter.ts =====
+// filter.ts - F1 (capacity) and F2 (all selected equipment). Pure, returns a new array.
+import type { Room } from './rooms';
+
+export function filterRooms(rooms: Room[], criteria: { attendees: number; equipment: string[] }): Room[] {
+  return rooms.filter(
+    (room) =>
+      room.capacity >= criteria.attendees && // F1
+      criteria.equipment.every((item) => room.equipment.includes(item)), // F2: all, not any
+  );
+}
+
+===== booking.test.ts =====
+import { describe, expect, test } from 'vitest';
+import { canBook } from './booking';
+
+// Fixed fixture, fresh per test: now 09:00, one booking 10:00-11:00, room not blocked.
+const base = () => ({ now: 540, blocked: false, bookings: [{ start: 600, end: 660 }] });
+
+describe('canBook - AC1-AC5 regression and boundaries', () => {
+  test('AC1: start equal to end (720-720) is rejected', () => {
+    expect(canBook({ ...base(), start: 720, end: 720 })).toBe(false);
+  });
+  test('AC1: reversed interval (750-720) is rejected', () => {
+    expect(canBook({ ...base(), start: 750, end: 720 })).toBe(false);
+  });
+  test('AC1: a request starting before now (480-510, now 540) is rejected', () => {
+    expect(canBook({ ...base(), start: 480, end: 510 })).toBe(false);
+  });
+  test('AC1: a request starting exactly now (540-570) is rejected', () => {
+    expect(canBook({ ...base(), start: 540, end: 570 })).toBe(false);
+  });
+  test('AC1: ending at 24:00 (1380-1440) is available', () => {
+    expect(canBook({ ...base(), start: 1380, end: 1440 })).toBe(true);
+  });
+  test('AC2 B1: exactly 120 minutes (720-840) is available', () => {
+    expect(canBook({ ...base(), start: 720, end: 840 })).toBe(true);
+  });
+  test('AC2 B2: 121 minutes (720-841) is rejected', () => {
+    expect(canBook({ ...base(), start: 720, end: 841 })).toBe(false);
+  });
+  test('AC3: a blocked room is rejected even when free (660-720)', () => {
+    expect(canBook({ ...base(), blocked: true, start: 660, end: 720 })).toBe(false);
+  });
+  test('AC4 B3: touching the booking after it ends (660-720) is available', () => {
+    expect(canBook({ ...base(), start: 660, end: 720 })).toBe(true);
+  });
+  test('AC4: touching the booking before it starts (570-600) is available', () => {
+    expect(canBook({ ...base(), start: 570, end: 600 })).toBe(true);
+  });
+  test('AC4 B4: a partial overlap (630-690) is rejected', () => {
+    expect(canBook({ ...base(), start: 630, end: 690 })).toBe(false);
+  });
+  test('AC4: a request containing the booking (570-690) is rejected', () => {
+    expect(canBook({ ...base(), start: 570, end: 690 })).toBe(false);
+  });
+  test('AC5: an Available check leaves the bookings unchanged', () => {
+    const input = base();
+    const before = structuredClone(input.bookings);
+    expect(canBook({ ...input, start: 660, end: 720 })).toBe(true);
+    expect(input.bookings).toEqual(before);
+  });
+});
+
+===== checkRoom.test.ts =====
+import { expect, test } from 'vitest';
+import { checkRoom } from './booking';
+import type { Room } from './rooms';
+
+// Fixed catalog for these tests only (not the page's ROOMS).
+const catalog = (): Room[] => [
+  { id: 'x', name: 'X', capacity: 10, equipment: ['projector'], blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'y', name: 'Y', capacity: 10, equipment: ['projector'], blocked: false, bookings: [] },
+  { id: 'z', name: 'Z', capacity: 10, equipment: ['projector'], blocked: true, bookings: [] },
+];
+const req = { start: 630, end: 690, now: 540 };
+
+test('F3: a blocked room is never available, even with no bookings', () => {
+  expect(checkRoom(catalog(), 'z', { start: 720, end: 780, now: 540 })).toBe(false);
+});
+test("F5: the same request uses each room's own bookings (x busy, y free)", () => {
+  const rooms = catalog();
+  expect(checkRoom(rooms, 'x', req)).toBe(false);
+  expect(checkRoom(rooms, 'y', req)).toBe(true);
+});
+test('checkRoom: an unknown room id is not available', () => {
+  expect(checkRoom(catalog(), 'nope', { start: 720, end: 780, now: 540 })).toBe(false);
+});
+test('AC5: checkRoom does not change the catalog', () => {
+  const rooms = catalog();
+  const before = structuredClone(rooms);
+  expect(checkRoom(rooms, 'y', req)).toBe(true);
+  expect(rooms).toEqual(before);
+});
+
+===== filter.test.ts =====
+import { expect, test } from 'vitest';
+import { filterRooms } from './filter';
+import { checkRoom } from './booking';
+import type { Room } from './rooms';
+
+// Fixed catalog for these tests only (not the page's ROOMS).
+const catalog = (): Room[] => [
+  { id: 's8', name: 'S8', capacity: 8, equipment: ['whiteboard'], blocked: false, bookings: [{ start: 600, end: 660 }] },
+  { id: 'm12', name: 'M12', capacity: 12, equipment: ['projector', 'whiteboard'], blocked: false, bookings: [] },
+  { id: 'l20', name: 'L20', capacity: 20, equipment: ['projector'], blocked: true, bookings: [] },
+];
+const ids = (rooms: Room[]) => rooms.map((r) => r.id);
+
+test('F1: capacity must be at least the attendees (10 people -> 12 and 20 seats)', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 10, equipment: [] }))).toEqual(['m12', 'l20']);
+});
+test('F1 B5: capacity exactly equal to attendees (8) includes the 8-seat room', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 8, equipment: [] }))).toContain('s8');
+});
+test('F1 B6: capacity one below attendees (9) excludes the 8-seat room', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 9, equipment: [] }))).not.toContain('s8');
+});
+test('F2: the room must have ALL selected items (projector + whiteboard -> only M12)', () => {
+  expect(ids(filterRooms(catalog(), { attendees: 1, equipment: ['projector', 'whiteboard'] }))).toEqual(['m12']);
+});
+test('F4: no room matches 50 attendees, the result is an empty list', () => {
+  expect(filterRooms(catalog(), { attendees: 50, equipment: [] })).toEqual([]);
+});
+test('INT: filterRooms then checkRoom on the returned rooms (projector, 11:00-12:00)', () => {
+  const rooms = catalog();
+  const matching = filterRooms(rooms, { attendees: 10, equipment: ['projector'] });
+  expect(ids(matching)).toEqual(['m12', 'l20']);
+  const request = { start: 660, end: 720, now: 540 };
+  expect(checkRoom(matching, 'm12', request)).toBe(true);
+  expect(checkRoom(matching, 'l20', request)).toBe(false); // blocked (F3)
+  expect(checkRoom(matching, 's8', request)).toBe(false); // filtered out: not in the list
+});

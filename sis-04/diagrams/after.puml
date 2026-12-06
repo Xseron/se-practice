@@ -1,0 +1,23 @@
+' diagrams/after.puml - the final code: data, rules, filter and UI in separate modules.
+@startuml
+component "main.tsx" as Main
+component "App.tsx (UI)" as App
+component "rooms.ts" as Rooms
+component "booking.ts" as Booking
+component "filter.ts" as Filter
+component "index.css" as Css
+Main --> App : renders
+App --> Rooms : ROOMS, EQUIPMENT
+App --> Filter : filterRooms()
+App --> Booking : checkRoom(), DAY_END
+Filter --> Rooms : type Room
+Rooms --> Booking : type Interval
+App ..> Css : styles
+note right of Booking
+  canBook (AC1-AC5)
+  checkRoom (F3, F5)
+end note
+note right of Filter
+  F1 capacity, F2 all equipment
+end note
+@enduml

@@ -1,0 +1,13 @@
+' diagrams/before.puml - the starter (baseline 19fb407): everything in one component.
+@startuml
+component "main.tsx" as Main
+component "App.tsx" as App
+note right of App
+  ROOMS (2 rooms), toMinutes, fmt,
+  the form state, the "Room blocked" checkbox
+  and check(): AC1-AC5 decided inline
+end note
+component "index.css" as Css
+Main --> App : renders
+App ..> Css : styles
+@enduml

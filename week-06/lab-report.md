@@ -1,8 +1,8 @@
 # Week 06 — Lab report
 
-**Name:**
+**Name:** David Torossyan
 **Group:**
-**Date:**
+**Date:** 2026-12-06
 
 Fill in every section. **Do not delete, rename or renumber the headings** — the checker and the
 grader find your answers by them. Add rows to any table; never remove its header.
@@ -14,10 +14,10 @@ grader find your answers by them. Add rows to any table; never remove its header
 | | |
 | --- | --- |
 | Tool | Bolt.new |
-| Exact model (as Bolt shows it, or `not displayed`) | |
-| Bolt project link (or `not shared`, and why) | |
-| Browser and version | |
-| If you could not use Bolt.new: the tool you used instead, and why | |
+| Exact model (as Bolt shows it, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5), in Claude Code headless mode instead of Bolt |
+| Bolt project link (or `not shared`, and why) | not shared: Bolt.new was not used; there is no Bolt project. The full exchange is in `chat/` |
+| Browser and version | Chromium 140 (Playwright) for the test runs and screenshots |
+| If you could not use Bolt.new: the tool you used instead, and why | Claude Code v2.1.332, headless `claude -p --model claude-opus-5-5 --safe-mode --tools "" --no-session-persistence`: one fresh call per prompt, the current code pasted with each cleanup prompt. David chose to do the overdue labs with his Claude subscription instead of Bolt.new (no Bolt account, the lab is done late, on 2026-12-06) |
 
 ---
 
@@ -28,14 +28,19 @@ Fill the first three columns now; fill the last one after Task 3.
 
 | # | What I expect to go wrong | AC it concerns | Was I right? (after Task 3) |
 | --- | --- | --- | --- |
-| 1 | | | |
-| 2 | | | |
+| 1 | The page will use the real clock (`new Date()`) as "now" and offer no current-time input, so T6 (current time 09:00) cannot be set up | AC1 | |
+| 2 | The 24:00 end of day cannot be entered with an `HH:MM` input, and the overlap check will treat touching intervals as overlapping (`<=` instead of `<`), failing T1 | AC1, AC4 | |
 
 **The initial prompt exactly as I sent it** — the deck's prompt with AC1–AC6 pasted in place of
 `[paste AC1–AC6]`, nothing else changed:
 
 ```text
-(paste here)
+Build a small responsive Smart Campus Room Availability Checker. Requirements: AC1: Accept a candidate interval only when 0 ≤ start < end ≤ 1440 and start is after the supplied current time.
+AC2: Reject a booking longer than 120 minutes.
+AC3: Reject the request when the selected room is blocked.
+AC4: Reject any interval that overlaps an existing booking; touching endpoints are allowed.
+AC5: Show a clear Available / Unavailable decision without changing the existing booking data.
+AC6: The page remains usable at desktop and narrow/mobile width and gives understandable validation feedback. Use fictional sample data only. Keep the implementation simple and within one-page scope. Do not add authentication, backend services, analytics, or unrelated features. After building, briefly list the main files/components you created.
 ```
 
 ---

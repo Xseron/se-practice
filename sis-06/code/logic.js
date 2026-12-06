@@ -19,9 +19,36 @@ export function decide(raw, accepted, today) {
   return { ok: true, entry: { name, email, topic, date, start, end: fromMinutes(endMin), startMin, endMin } };
 }
 
+const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function minutesOf(t) {
+  const m = TIME_RE.exec(t);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+}
+
+// Check what the store returned. The minutes are recomputed from the "HH:MM" strings, so the
+// overlap check and the list can never disagree. Throws on anything unreadable.
+export function normalize(entries) {
+  if (!Array.isArray(entries)) throw new Error('stored data is not a list');
+  return entries.map((e) => {
+    if (!e || typeof e !== 'object' || !DATE_RE.test(e.date)) throw new Error('bad stored entry');
+    const startMin = minutesOf(e.start);
+    const endMin = minutesOf(e.end);
+    if (!(startMin < endMin)) throw new Error('bad stored entry');
+    return { ...e, startMin, endMin };
+  });
+}
+
 // Decide and, if accepted, save. -> { ok, message, entries }
+// If the saved list cannot be read, nothing is written: overwriting it would lose the
+// requests already accepted.
 export function submit(raw, store, today) {
-  const accepted = store.load();
+  let accepted;
+  try {
+    accepted = normalize(store.load());
+  } catch {
+    return { ok: false, message: MESSAGES.save, entries: [] };
+  }
   const d = decide(raw, accepted, today);
   if (!d.ok) return { ok: false, message: d.error, entries: accepted };
   const next = [...accepted, d.entry];

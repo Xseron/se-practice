@@ -1,19 +1,13 @@
 // view.js - user-facing output: reads the form, shows the result and the list.
 // All text goes through textContent, never innerHTML.
-import { submit } from './logic.js';
-import { TOPICS } from './validate.js';
+import { submit, normalize } from './logic.js';
+import { TOPICS, MESSAGES } from './validate.js';
 
 const KEY = 'consultation-requests';
 
 const store = {
-  load() {
-    try {
-      const data = JSON.parse(localStorage.getItem(KEY) || '[]');
-      return Array.isArray(data) ? data : [];
-    } catch {
-      return [];
-    }
-  },
+  // Throws if the saved data is not valid JSON; logic.normalize checks the rest.
+  load() { return JSON.parse(localStorage.getItem(KEY) || '[]'); },
   save(entries) { localStorage.setItem(KEY, JSON.stringify(entries)); },
 };
 
@@ -52,4 +46,10 @@ form.addEventListener('submit', (ev) => {
   renderList(out.entries);
 });
 
-renderList(store.load());
+try {
+  renderList(normalize(store.load()));
+} catch {
+  renderList([]);
+  result.textContent = MESSAGES.save;
+  result.className = 'error';
+}

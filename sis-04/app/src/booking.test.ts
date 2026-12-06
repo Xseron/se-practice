@@ -17,6 +17,9 @@ describe('canBook - AC1-AC5 regression and boundaries', () => {
   test('AC1: a request starting exactly now (540-570) is rejected', () => {
     expect(canBook({ ...base(), start: 540, end: 570 })).toBe(false);
   });
+  test('AC1: a request starting one minute after now (541-571) is available', () => {
+    expect(canBook({ ...base(), start: 541, end: 571 })).toBe(true);
+  });
   test('AC1: ending at 24:00 (1380-1440) is available', () => {
     expect(canBook({ ...base(), start: 1380, end: 1440 })).toBe(true);
   });
@@ -40,6 +43,19 @@ describe('canBook - AC1-AC5 regression and boundaries', () => {
   });
   test('AC4: a request containing the booking (570-690) is rejected', () => {
     expect(canBook({ ...base(), start: 570, end: 690 })).toBe(false);
+  });
+  test('AC4: the same interval as the booking (600-660) is rejected', () => {
+    expect(canBook({ ...base(), start: 600, end: 660 })).toBe(false);
+  });
+  test('AC4: with two bookings, overlapping only the second (750-800) is rejected', () => {
+    const bookings = [{ start: 600, end: 660 }, { start: 720, end: 780 }];
+    expect(canBook({ ...base(), bookings, start: 750, end: 800 })).toBe(false);
+  });
+  test('AC5: an Unavailable check (630-690) leaves the bookings unchanged', () => {
+    const input = base();
+    const before = structuredClone(input.bookings);
+    expect(canBook({ ...input, start: 630, end: 690 })).toBe(false);
+    expect(input.bookings).toEqual(before);
   });
   test('AC5: an Available check leaves the bookings unchanged', () => {
     const input = base();

@@ -547,7 +547,7 @@ Not done before launch: #4 (an old `?lang` in history can override a newer saved
 | --- | --- |
 | Public URL (https://…) | https://se.dtorossyan.dev |
 | Final commit | `c388a2b` (the files uploaded to the server; later commits change only the report, tests and docs) |
-| Release tag | `tsis-01-release` (on `c388a2b`) |
+| Release tag | `tsis-01-release` |
 | Launch date | 2026-12-06 |
 | Hosting limitations | Not InfinityFree: David's own VPS (Ubuntu 24.04, nginx 1.24), shared with his other sites; subdomain of his own domain; Let's Encrypt certificate renewed by certbot (expires 2027-03-06 if renewal fails). This departs from the brief's InfinityFree requirement (David's decision). nginx ignores `.htaccess`, so its rules are repeated in `deploy/nginx-se.dtorossyan.dev.conf`. The server keeps nginx access logs for 14 days (stated on the Privacy page) |
 | Known limitations | Russian and Kazakh are rendered in the browser, so no-JS visitors and link-preview bots see English; `hreflang` links are relative and there is no canonical or `og:image` (review #8); an old `?lang` in the address can override a newer saved choice on Back/reload (review #4); on mobile the Tab order is Menu before the language links (review #9); the language links are announced as "K K", "R U" (review #10); the contact form needs a mail app (the Copy button is the fallback); "20" and "© 2026" are hard-coded; both user tests were done without written steps (§7.4) |

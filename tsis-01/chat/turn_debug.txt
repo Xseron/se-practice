@@ -1,0 +1,86 @@
+I am testing my static personal website with a Node script that uses Playwright 1.57 (tools/e2e.mjs). Three of 17 tests fail. For each failure, tell me whether the site or the test is wrong, the most likely root cause, and the smallest fix. Be concrete; do not rewrite the whole script.
+
+===== Test output =====
+FAIL  T-01  navigation             privacy: no aria-current
+PASS  T-02  language switching     after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі)
+PASS  T-03  language switching     projects.html opened without ?lang after RU on Home: lang=ru
+PASS  T-04  language switching     strings identical to English in ru/kk: 0 ()
+PASS  T-05  responsive layout      scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts
+PASS  T-06  responsive layout      after tap: 5 visible links, aria-expanded=true
+PASS  T-07  links                  125 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
+PASS  T-08  forms                  empty name + "abc": 3 Russian messages: Введите имя. | Введите e-mail в формате name@example.com. | Сообщение должно содержать не менее 10 символов.
+PASS  T-09  forms                  valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81%
+PASS  T-10  accessibility          axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate
+FAIL  T-11  accessibility          40 Tabs reached 28 elements; language buttons yes; focus visible on all: false
+PASS  T-12  error handling         /no-such-page.html: status 404, lang=ru, link home true
+PASS  T-13  error handling         kk.json blocked: page visible=visible, h1="About me", lang=en
+PASS  T-14  error handling         JavaScript off: h1="About me", 1562 chars of text, title "About — David Torossyan"
+PASS  T-15  browser compatibility  Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0
+FAIL  T-16  browser compatibility  Microsoft Edge (installed): Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> C:\Program Files (
+PASS  T-17  performance            heaviest page contact/kk: 36.1 KB (budget 500 KB)
+
+17 tests, 14 PASS, 3 FAIL (local files)
+
+===== Debug run: elements without a focus ring while tabbing through contact.html =====
+NO RING {"tag":"BODY","cls":"","txt":"Skip to content ...","outline":"none 0px","shadow":"none"}
+
+===== Edge launch error (full) =====
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --enable-automation --disable-infobars --disable-search-engine-choice-screen --disable-sync --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=C:\Temp\playwright_chromiumdev_profile-Lu2q1b --remote-debugging-pipe --no-startup-window
+<launched> pid=32344
+Call log:
+[2m  - <launching> C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-extensions --disable-features=AcceptCHFrame,AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,Translate,AutoDeElevate,RenderDocument,OptimizationHints --enable-features=CDP
+
+===== tools/e2e.mjs: tests T-01, T-11, T-16 =====
+// T-01 navigation: every nav link of every page leads to a page with the matching title, current page marked
+{
+  let bad = [];
+  for (const p of PAGES) {
+    await page.goto(`${BASE}/${p}.html?lang=en`); await settle(page);
+    const cur = await page.$$eval('nav a[aria-current="page"]', (a) => a.map((x) => x.getAttribute('href')));
+    if (!cur.some((h) => h.includes(p === 'index' ? 'index' : p) || (p === 'index' && (h === './' || h === '/')))) bad.push(`${p}: no aria-current`);
+    const links = await page.$$eval('header nav a', (a) => a.map((x) => x.getAttribute('href')));
+    for (const h of links) { const r = await page.request.get(new URL(h, page.url()).href).catch(() => null); if (LIVE && (!r || r.status() !== 200)) bad.push(`${h} -> ${r && r.status()}`); }
+  }
+  rec('T-01', 'navigation', bad.length === 0, bad.length ? bad.join('; ') : 'six pages, header links resolve, current page has aria-current');
+}
+// T-11 keyboard: Tab reaches language buttons and the form submit, focus visible
+{
+  await page.goto(`${BASE}/contact.html?lang=en`); await settle(page);
+  const seen = new Set(); let ring = true;
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const f = await page.evaluate(() => { const e = document.activeElement; const cs = getComputedStyle(e); return { tag: e.tagName, txt: (e.textContent || e.id || '').trim().slice(0, 12), ring: cs.outlineStyle !== 'none' || cs.boxShadow !== 'none' }; });
+    seen.add(`${f.tag}:${f.txt}`); if (!f.ring) ring = false;
+  }
+  const s = [...seen].join(' ');
+  rec('T-11', 'accessibility', /KK/.test(s) && /BUTTON/.test(s) && ring, `40 Tabs reached ${seen.size} elements; language buttons ${/KK/.test(s) ? 'yes' : 'no'}; focus visible on all: ${ring}`);
+}
+// T-15/16 browser compatibility: Firefox (Gecko) and Microsoft Edge
+for (const [id, bt, opts, name] of [['T-15', firefox, {}, 'Firefox (Playwright Gecko build)'], ['T-16', chromium, { channel: 'msedge' }, 'Microsoft Edge (installed)']]) {
+  try {
+    const { browser: b, ctx: c } = await open(bt, opts);
+    const p = await c.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
+    await p.goto(`${BASE}/about.html?lang=en`); await p.waitForTimeout(500);
+    await p.click('a[data-lang="kk"]'); await p.waitForTimeout(600);
+    const s = await p.evaluate(() => ({ lang: document.documentElement.lang, w: document.documentElement.scrollWidth }));
+    rec(id, 'browser compatibility', s.lang === 'kk' && errs.length === 0, `${name} ${b.version()}: About, switch to KK -> lang=${s.lang}, JS errors ${errs.length}`);
+    await b.close();
+  } catch (e) { rec(id, 'browser compatibility', false, `${name}: ${String(e).slice(0, 120)}`); }
+}
+===== privacy.html: header nav and footer =====
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation" data-i18n-attr="aria-label:nav.label">
+        <ul>
+          <li><a href="index.html" data-i18n="nav.home">Home</a></li>
+          <li><a href="about.html" data-i18n="nav.about">About</a></li>
+          <li><a href="projects.html" data-i18n="nav.projects">Projects</a></li>
+          <li><a href="watches.html" data-i18n="nav.watches">Watches</a></li>
+          <li><a href="contact.html" data-i18n="nav.contact">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="footer-links"><a href="privacy.html" aria-current="page" data-i18n="nav.privacy">Privacy</a> <span aria-hidden="true">·</span> <span>© 2026 David Torossyan</span></p>

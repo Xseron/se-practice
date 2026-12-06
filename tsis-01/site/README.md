@@ -87,3 +87,7 @@ cwebp -q 75 -resize 400 400 -metadata none source.jpg -o img/me.webp
 The site sets no cookies, has no analytics or trackers and stores only the language choice in
 `localStorage`. The host may set its own technical cookie and keep server logs; the Privacy page
 says so.
+
+## Licence
+
+CC BY-NC-SA 4.0, see `LICENSE.md`. No third-party template, framework, font, icon set or image is reused.

@@ -226,7 +226,21 @@ Task: list the maintainability risks in this code, each with the file/function i
 <!-- Short: the catalog (how many rooms, which equipment), how the filter is chosen on the page,
      what the empty state says, what happens to an old result when the room changes. -->
 
-(write here)
+- **Catalog** (`src/rooms.ts`): five fictional rooms with every field filled: A-101 (8 seats,
+  whiteboard, booking 10:00-11:00), B-204 (20, projector + whiteboard, free), Lab C-310 (30,
+  projector + computers, booking 11:00-13:00), Studio D-012 (12, projector + video-conf +
+  whiteboard, **blocked**), Meeting E-115 (4, video-conf, booking 12:00-12:30). Equipment names:
+  `projector`, `whiteboard`, `video-conf`, `computers`.
+- **Filter** (top of the page, "What do you need?"): a number input for attendees (minimum 1) and one
+  checkbox per equipment item. The room list shows only rooms that pass `filterRooms`.
+- **Empty state** (F4): instead of the room and time controls, an orange box: "No room has 40+ seats
+  with projector. Lower the attendees or clear some equipment."
+- **Changing the room** (F5): the result is computed during render as `checkRoom(ROOMS, room.id,
+  request)` for the room selected now, so switching rooms recomputes it for the new room's own
+  bookings; the result line names the room and the times. Editing a time clears the result until
+  "Check availability" is pressed again. If the filter hides the selected room, the first matching
+  room is selected.
+- The "Room blocked" checkbox is gone: blocked now comes from the room (risk 2, F3).
 
 ### 4.2 Demonstration
 
@@ -235,11 +249,11 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | Screenshot | What it shows |
 | --- | --- |
-| `evidence/filter-match.png` | (write here) |
-| `evidence/filter-empty.png` | (write here) |
-| `evidence/switch-a.png` | (write here) |
-| `evidence/switch-b.png` | (write here) |
-| `evidence/narrow.png` | (write here) |
+| `evidence/filter-match.png` | Attendees 10, `projector` ticked: the list holds exactly B-204 (20 seats), Lab C-310 (30) and Studio D-012 (12, blocked). A-101 (8 seats) and E-115 (4 seats, no projector) are gone. |
+| `evidence/filter-empty.png` | Attendees 40, `projector` ticked: no room has 40 seats, so the orange empty-state message (F4) replaces the room and time controls. |
+| `evidence/switch-a.png` | No filter (1 attendee). Room A-101, current time 09:00, 10:30-11:30, checked: "Room A-101, 10:30–11:30: Unavailable" (overlaps its 10:00-11:00 booking). |
+| `evidence/switch-b.png` | The same times, room switched to B-204 without pressing the button again: "Room B-204, 10:30–11:30: Available" (B-204 has no bookings), F5. |
+| `evidence/narrow.png` | 375 px wide, portrait: the fieldsets stack in one column, B-204 10:30-11:30 Available; nothing is cut off (AC6). |
 
 ## 5. Refactoring (Task 3)
 
@@ -249,10 +263,10 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | Module or component | Responsibility |
 | --- | --- |
-| `src/rooms.ts` | (write here) |
-| `src/booking.ts` | (write here) |
-| `src/filter.ts` | (write here) |
-| (write here) | (write here) |
+| `src/rooms.ts` | Data only: the `Room` type, `ROOMS` (5 rooms), `EQUIPMENT` (the checkbox list) |
+| `src/booking.ts` | The rules: `canBook` (AC1-AC5, unchanged interface), `checkRoom` (finds the room, passes its own `blocked` and `bookings`, unknown id → false), constants `MAX_DURATION`, `DAY_END` |
+| `src/filter.ts` | `filterRooms`: F1 capacity ≥ attendees, F2 every selected item present; returns a new array |
+| `src/App.tsx` | The page: form state, filter controls, empty state, the result line; converts HH:MM to minutes; imports the rules and the data, holds neither |
 
 ### 5.2 Design decisions
 
@@ -261,8 +275,9 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | Decision | Alternative I did not take | Why |
 | --- | --- | --- |
-| (write here) | (write here) | (write here) |
-| (write here) | (write here) | (write here) |
+| Blocked comes only from the room's data; the "Room blocked" checkbox was removed. Blocked rooms stay in the filtered list, labelled "blocked" | Keep the checkbox as an override, or hide blocked rooms | F3 is a property of each room; a page-wide checkbox applied to whatever room was selected (risk 2). Showing the room labelled tells the user why it is never Available instead of making it vanish |
+| The result is derived during render from the stored request and the room selected now | Store the boolean result in state on click (the starter's way) and clear it on room change | A stored result went stale when the room changed (risk 3). Deriving it makes F5 hold by construction: there is no state to forget to reset |
+| No per-rule reason text in the page | A `reason()` helper beside `canBook` that repeats its conditions to explain the decision (written, then removed before commit) | It would have been a second copy of AC1-AC4, exactly the duplication §5.3 removes; the result line names room, times and decision instead (AC6) |
 
 ### 5.3 Duplication removed
 
@@ -270,7 +285,9 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | Before (file / function, what was repeated) | After (where it lives now) |
 | --- | --- |
-| (write here) | (write here) |
+| `src/App.tsx` `check()`: `s < e` tested twice, line 43 for the error message and line 50 inside the decision | Once, in `canBook` (`src/booking.ts`); the page no longer tests the order of times |
+| `src/App.tsx`: the room data (`ROOMS`) and the `Room`/`Interval` types defined inside the page module | `src/rooms.ts` (`Room`, `ROOMS`) and `src/booking.ts` (`Interval`), imported by the page, the filter and the tests |
+| `src/App.tsx`: the literals `1440` (lines 41 and 50) and `120` (line 52) | `DAY_END` and `MAX_DURATION` in `src/booking.ts`, used by `canBook` and the page |
 
 ## 6. Automated tests (Task 4)
 
@@ -281,30 +298,34 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | ID | Test title (as in the file) | Input → expected |
 | --- | --- | --- |
-| AC1 | (write here) | (write here) |
-| AC2 | (write here) | (write here) |
-| AC3 | (write here) | (write here) |
-| AC4 | (write here) | (write here) |
-| AC5 | (write here) | (write here) |
-| F1 | (write here) | (write here) |
-| F2 | (write here) | (write here) |
-| F3 | (write here) | (write here) |
-| F4 | (write here) | (write here) |
-| F5 | (write here) | (write here) |
-| B1 | (write here) | (write here) |
-| B2 | (write here) | (write here) |
-| B3 | (write here) | (write here) |
-| B4 | (write here) | (write here) |
-| B5 | (write here) | (write here) |
-| B6 | (write here) | (write here) |
-| INT | (write here) | (write here) |
+| AC1 | `AC1: start equal to end (720-720) is rejected (+ reversed, before now, exactly now, ending 24:00)` | 720-720, now 540 → false; 750-720 → false; 480-510 → false; 540-570 → false; 1380-1440 → true |
+| AC2 | `AC2 B1: exactly 120 minutes (720-840) is available` | 720-840 → true |
+| AC3 | `AC3: a blocked room is rejected even when free (660-720)` | blocked, 660-720 → false |
+| AC4 | `AC4 B4: a partial overlap (630-690) is rejected (+ touching before, containing)` | booking 600-660; 630-690 → false; 570-600 → true; 570-690 → false |
+| AC5 | `AC5: an Available check leaves the bookings unchanged` | 660-720 → true, bookings equal the clone taken before |
+| F1 | `F1: capacity must be at least the attendees (10 people -> 12 and 20 seats)` | 8/12/20 seats, 10 attendees → [m12, l20] |
+| F2 | `F2: the room must have ALL selected items (projector + whiteboard -> only M12)` | projector + whiteboard → [m12] (l20 has only a projector) |
+| F3 | `F3: a blocked room is never available, even with no bookings` | room z blocked, 720-780 → false |
+| F4 | `F4: no room matches 50 attendees, the result is an empty list` | 50 attendees → [] |
+| F5 | `F5: the same request uses each room's own bookings (x busy, y free)` | 630-690: room x (booking 600-660) → false, room y → true |
+| B1 | `AC2 B1: exactly 120 minutes (720-840) is available` | 720-840 → true |
+| B2 | `AC2 B2: 121 minutes (720-841) is rejected` | 720-841 → false |
+| B3 | `AC4 B3: touching the booking after it ends (660-720) is available` | 660-720 next to 600-660 → true |
+| B4 | `AC4 B4: a partial overlap (630-690) is rejected` | 630-690 → false |
+| B5 | `F1 B5: capacity exactly equal to attendees (8) includes the 8-seat room` | 8 attendees → contains s8 |
+| B6 | `F1 B6: capacity one below attendees (9) excludes the 8-seat room` | 9 attendees → not s8 |
+| INT | `INT: filterRooms then checkRoom on the returned rooms (projector, 11:00-12:00)` | 10 attendees + projector → [m12, l20]; 660-720: m12 → true, l20 (blocked) → false, s8 (filtered out) → false |
 
 ### 6.2 Commands
 
 <!-- The commands exactly as you typed them, from app/. -->
 
 ```text
-(paste here)
+npm install
+npx vitest run
+npx vitest run --reporter=verbose
+npx tsc --noEmit -p .
+npm run build
 ```
 
 ### 6.3 Final run
@@ -313,7 +334,17 @@ Task: list the maintainability risks in this code, each with the file/function i
      tests equals what your test files hold (R2). -->
 
 ```text
-(paste here)
+$ npx vitest run
+ RUN  v3.2.7 C:/Temp/claude/s/056868497019/scratchpad/wts04/sis-04/app
+
+ ✓ src/checkRoom.test.ts (4 tests) 6ms
+ ✓ src/filter.test.ts (6 tests) 6ms
+ ✓ src/booking.test.ts (13 tests) 7ms
+
+ Test Files  3 passed (3)
+      Tests  23 passed (23)
+   Start at  22:41:46
+   Duration  866ms (transform 122ms, setup 0ms, collect 225ms, tests 19ms, environment 1ms, prepare 769ms)
 ```
 
 ## 7. Quality evaluation (Task 5)
@@ -324,10 +355,10 @@ Task: list the maintainability risks in this code, each with the file/function i
 
 | Measure | Original | Final | How I obtained it |
 | --- | --- | --- | --- |
-| Automated tests passed / total | (write here) | (write here) | (write here) |
-| Duplicated logic locations removed | (write here) | (write here) | (write here) |
-| Code structure: modules and their responsibilities | (write here) | (write here) | (write here) |
-| Remaining limitation | (write here) | (write here) | (write here) |
+| Automated tests passed / total | 0/0 | 23/23 | The `Tests` lines of the runs in §1.1 (no test files) and §6.3 |
+| Duplicated logic locations removed | 0 | 3 | The rows of §5.3, each visible in `git diff 19fb407 -- sis-04/app/src` |
+| Code structure: modules and their responsibilities | 3 files in `src`: `App.tsx` (data + rules + UI), `main.tsx`, `index.css` | 6 source files + 3 test files: `rooms.ts`, `booking.ts`, `filter.ts`, `App.tsx`, `main.tsx`, `index.css` | `git ls-files sis-04/app/src` at `19fb407` and at the final commit, read against §5.1 |
+| Remaining limitation | everything untested | No test renders the page: F4's message and F5's re-computation on room switch are shown only by the screenshots (`filter-empty.png`, `switch-a/b.png`), not by an automated test; `toMinutes` does not reject malformed input | Reading the test files: only `canBook`, `checkRoom`, `filterRooms` are called |
 
 ## 8. AI evidence appendix
 

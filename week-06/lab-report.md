@@ -48,17 +48,36 @@ AC6: The page remains usable at desktop and narrow/mobile width and gives unders
 ## 3. Task 2 — prototype v1
 
 v1 export saved in `original/` and screenshot saved as `evidence/v1.png` **before** any cleanup
-prompt: yes / no
+prompt: yes
 
 **Bolt's list of the files/components it created, pasted unedited:**
 
+Claude (standing in for Bolt) did not end with a list: its answer ended with a text-only "Bash" call
+to run its own test, which never ran (the session had no tools). The lines that name the files, copied
+from `chat/resp1_initial.md`:
+
 ```text
-(paste here)
+I got stuck repeating a directory listing instead of building. I'll write the files now, in small steps.
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\checker.js</parameter>
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\data.js</parameter>
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\index.html</parameter>
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\styles.css</parameter>
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\app.js</parameter>
+<parameter name="file_path">C:\David\uni\se\se-practice\week-06\room-checker\checker.test.js</parameter>
 ```
+
+The six files were copied by a script (the content between the `content` tags, unchanged) into
+`original/`.
 
 **What v1 does — one line per thing that works, or visibly does not:**
 
--
+- Plain HTML/CSS/JS, no build step; opens from any static server (`index.html` + `data.js`, `checker.js`, `app.js`).
+- Three fictional rooms: A101 (bookings 09:00-10:00 and 11:00-12:30), B204 (10:00-12:00, 15:00-16:00), C010 (blocked, maintenance).
+- Has a **current time** input, so AC1 "supplied current time" can be set (T6 testable).
+- Times are typed as **minutes after midnight** (number inputs 0-1440), with a small `= HH:MM` preview under each field.
+- Shows `✔ Available` / `✖ Unavailable` with the reasons (`Start must be before end.`, `Booking is 121 min; the maximum is 120 min.`), and lists the room's existing bookings.
+- Does not save anything: the data is frozen with `Object.freeze` (a double check on B204 stayed Available).
+- No room has 10:00-11:00 as its only booking, so T1, T2, T8 and T9 cannot be set up.
 
 **Repair prompt** (only if the first build did not run — the deck allows one, then the result is
 v1). Leave empty if you did not need it:
@@ -75,17 +94,34 @@ the room's **only booking 10:00–11:00**. The Expected column comes from AC1–
 Write each result exactly as **Available**, **Unavailable** or **Not testable** (the page gives you
 no way to set up the case). Save each final run as `evidence/final-T<n>.png`.
 
+v1 runs (Chromium via Playwright, 2026-12-06). v1 has no room whose only booking is 10:00-11:00.
+T3-T7 do not depend on that booking, so they were run on the closest room: T3 on C010 (blocked),
+T4-T7 on B204 (its bookings 10:00-12:00 and 15:00-16:00 cannot touch these intervals). T1, T2, T8
+and T9 need the 10:00-11:00 booking and are Not testable on v1. Raw output:
+
+```text
+v1 [A101 660-720 now 480]: ✖ Unavailable Overlaps existing booking "Study Group Zeta" (11:00–12:30).
+T3 [C010 660-720 now 540]: ✖ Unavailable Room C010 (Studio) is blocked (maintenance).
+T4 [B204 720-840 now 540]: ✔ Available
+T5 [B204 720-841 now 540]: ✖ Unavailable Booking is 121 min; the maximum is 120 min.
+T6 [B204 540-570 now 540]: ✖ Unavailable Start must be after the current time.
+T7 [B204 720-660 now 540]: ✖ Unavailable Start must be before end.
+T1-closest-A101 [A101 660-720 now 540]: ✖ Unavailable Overlaps existing booking "Study Group Zeta" (11:00–12:30).
+T2-closest-B204 [B204 630-690 now 540]: ✖ Unavailable Overlaps existing booking "Robotics Lab" (10:00–12:00).
+T8-closest-B204 [B204 720-780 now 540 x2]: ✔ Available
+```
+
 | # | Case | What you set up and request | Expected | AC | Result on v1 | Result on final | Final screenshot |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| T1 | Touching | 11:00–12:00 | Available | AC4 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T1.png |
-| T2 | Overlap | 10:30–11:30 | Unavailable | AC4 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T2.png |
-| T3 | Blocked | 11:00–12:00, room blocked | Unavailable | AC3 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T3.png |
-| T4 | Exactly 2 hours | 12:00–14:00 | Available | AC2 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T4.png |
-| T5 | Over 2 hours | 12:00–14:01 | Unavailable | AC2 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T5.png |
-| T6 | Starts now | 09:00–09:30 (current time 09:00) | Unavailable | AC1 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T6.png |
-| T7 | Reversed times | 12:00–11:00, and the page says why | Unavailable | AC1, AC6 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T7.png |
-| T8 | Same check twice | T1, then T1 again without reloading | Available | AC5 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T8.png |
-| T9 | Narrow screen | T1 at about 375 px wide | Available | AC6 | Available / Unavailable / Not testable | Available / Unavailable / Not testable | final-T9.png |
+| T1 | Touching | 11:00–12:00 | Available | AC4 | Not testable | Available / Unavailable / Not testable | final-T1.png |
+| T2 | Overlap | 10:30–11:30 | Unavailable | AC4 | Not testable | Available / Unavailable / Not testable | final-T2.png |
+| T3 | Blocked | 11:00–12:00, room blocked | Unavailable | AC3 | Unavailable | Available / Unavailable / Not testable | final-T3.png |
+| T4 | Exactly 2 hours | 12:00–14:00 | Available | AC2 | Available | Available / Unavailable / Not testable | final-T4.png |
+| T5 | Over 2 hours | 12:00–14:01 | Unavailable | AC2 | Unavailable | Available / Unavailable / Not testable | final-T5.png |
+| T6 | Starts now | 09:00–09:30 (current time 09:00) | Unavailable | AC1 | Unavailable | Available / Unavailable / Not testable | final-T6.png |
+| T7 | Reversed times | 12:00–11:00, and the page says why | Unavailable | AC1, AC6 | Unavailable | Available / Unavailable / Not testable | final-T7.png |
+| T8 | Same check twice | T1, then T1 again without reloading | Available | AC5 | Not testable | Available / Unavailable / Not testable | final-T8.png |
+| T9 | Narrow screen | T1 at about 375 px wide | Available | AC6 | Not testable | Available / Unavailable / Not testable | final-T9.png |
 
 ---
 
@@ -98,8 +134,8 @@ log a justified cleanup that preserves behaviour. Save a screenshot of each as
 
 | # | Issue | Evidence: steps → expected → observed | Priority | Decision |
 | --- | --- | --- | --- | --- |
-| 1 | | | High / Medium / Low | Fix / Reject / Defer |
-| 2 | | | High / Medium / Low | Fix / Reject / Defer |
+| 1 | Functional: no room has 10:00-11:00 as its only booking, so the AC4 touching/overlap cases and the AC5 repeat cannot be set up (T1, T2, T8, T9 Not testable) | Room A101, now 540, request 660-720 → expected (AC4, base case) Available → observed `✖ Unavailable Overlaps existing booking "Study Group Zeta" (11:00–12:30)`, because A101's second booking starts at 11:00. `evidence/issue-1.png` | High | Fix |
+| 2 | Usability: times must be typed as minutes after midnight (600 = 10:00); a user thinks in HH:MM | Room B204, type 600 and 660 → expected (AC6) understandable input → observed number fields labelled `Start (min)`, `End (min)`, with only a small `= 10:00` preview. `evidence/issue-2.png` | Medium | Fix |
 
 ---
 

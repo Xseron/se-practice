@@ -1,0 +1,51 @@
+# ---------------------------------------------------------------
+# David Torossyan — personal site (InfinityFree, Apache-compatible)
+# ---------------------------------------------------------------
+
+# --- Charset and MIME types ---
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .html .css .js .json .txt
+AddType application/json .json
+AddType image/webp .webp
+
+# --- Index and error pages ---
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# --- No directory listings ---
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 301 http -> https.
+  # Both conditions must be true, so a proxy that terminates TLS
+  # (X-Forwarded-Proto: https) does not cause a redirect loop.
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Repository-only files must not be served even if uploaded by mistake.
+  RewriteRule ^(tools|design|\.git)(/|$) - [R=404,L]
+  RewriteRule ^(README|AGENTS)\.md$ - [R=404,L]
+</IfModule>
+
+# --- Security headers (remove this block if the host answers 500) ---
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "DENY"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; form-action 'self' mailto:; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+</IfModule>
+
+# --- Caching: short for texts (translations change), longer for the photo ---
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 hour"
+  ExpiresByType application/javascript "access plus 1 hour"
+  ExpiresByType text/javascript "access plus 1 hour"
+  ExpiresByType application/json "access plus 1 hour"
+  ExpiresByType image/webp "access plus 30 days"
+</IfModule>

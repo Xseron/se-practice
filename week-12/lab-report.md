@@ -561,12 +561,12 @@ L5 code side, 400-digit duration -> invalid_time
 
 | Claim (from the answer) | What I checked | Label |
 | --- | --- | --- |
-| L1: "`E7` is hard-wired to `Bookings.E2:E3`… a booking appended in row 4 is outside the range" and the overlap returns `available` | on a copy of the workbook: added B3 16:00-17:00 in row 4, request 16:30, 30 min → `true \| available`; `E7` still reads `D2:D3`/`E2:E3` | confirmed |
+| L1: "`E7` is hard-wired to `Bookings.E2:E3`… a booking appended in row 4 is outside the range" and the overlap returns `available` | on a copy of the workbook: added B3 16:00-17:00 in row 4, request 16:30, 30 min → `true`, `available`; `E7` still reads `D2:D3`/`E2:E3` | confirmed |
 | L4: "an empty `B6` means not blocked… fail-open" | same copy: `roomBlocked` empty with T3's times → `available`; `maybe` written through the API → `available` | confirmed |
 | L5: "an oversized duration may produce an error, not `invalid_time`" | same copy: 400 × `1` as the duration → `Err:502` in `B9`, `B10`, `B11`. Code side, same input → `invalid_time` | confirmed |
 | C1: "whole-number parsing may diverge from the workbook" (`1e2`, `0x10`, `60.0`, `60abc`) | `checkAvailability` in Node with those four and `" "` → all `invalid_time`, as in the workbook; `validation.js` uses the regex `^[+-]?\d+$`, not `Number()` alone | unsupported |
 | C2: "`Object.freeze(BOOKINGS)` is shallow" | `Object.isFrozen(BOOKINGS[0])` → `true`; each booking object is frozen in `availability.js` | unsupported |
-| C6: other DOM writes may use `innerHTML` | `grep -nE "innerHTML\|outerHTML\|insertAdjacentHTML\|document.write\|eval\(" app/*.js` → only the comment in `ui.js` line 1 that says it is never used | unsupported |
+| C6: other DOM writes may use `innerHTML` | `grep -nE` for innerHTML, outerHTML, insertAdjacentHTML, document.write and eval( in `app/*.js` → only the comment in `ui.js` line 1 that says it is never used | unsupported |
 | "`meta.xml` may contain the creator name" | `unzip -p smart-campus-lowcode.ods meta.xml`: only the date, edit count and generator `LibreOffice/26.2.5.2`; no name, no path. No `Basic/` or `Scripts/` folder in the file | unsupported |
 | "`now` and `roomBlocked` are typed in by the same student" (trust boundary) | true of both builds by the contract (§3.1 makes `now` an input); not a defect of either build, but it means neither result is authoritative | plausible |
 

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Campus Room Availability</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Smart Campus Room Availability</h1>
+    <p>Room A-101 (fictional). Starting point: the form only, no availability rules yet.</p>
+    <form id="check-form">
+      <label>Current time <input type="time" id="now" value="09:00"></label>
+      <label>Start <input type="time" id="start" value="11:30"></label>
+      <label>Duration (minutes) <input type="text" id="duration" value="60"></label>
+      <label class="inline"><input type="checkbox" id="blocked"> Room blocked</label>
+      <button type="submit">Check availability</button>
+    </form>
+    <p id="result">Not implemented yet.</p>
+    <h2>Existing bookings</h2>
+    <ul id="bookings"><li>B1 10:00-11:00</li></ul>
+  </main>
+</body>
+</html>

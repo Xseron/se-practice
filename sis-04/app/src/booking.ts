@@ -19,3 +19,15 @@ export function canBook({ start, end, now, blocked, bookings }: {
   }
   return true;
 }
+
+// Finds the chosen room and decides with THAT room's blocked flag and bookings (F3, F5).
+// An unknown id is not available. Changes nothing (AC5).
+export function checkRoom(
+  rooms: { id: string; blocked: boolean; bookings: Interval[] }[],
+  roomId: string,
+  request: { start: number; end: number; now: number },
+): boolean {
+  const room = rooms.find((r) => r.id === roomId);
+  if (!room) return false;
+  return canBook({ ...request, blocked: room.blocked, bookings: room.bookings });
+}

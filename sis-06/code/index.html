@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultation request</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Request a consultation</h1>
+    <p>Monday to Friday, 10:00-19:00 (Almaty), 30 or 60 minutes.</p>
+    <form id="request" novalidate>
+      <label>Name <input name="name" autocomplete="name"></label>
+      <label>E-mail <input name="email" type="email" autocomplete="email"></label>
+      <label>Topic <select name="topic"><option value="">Choose...</option></select></label>
+      <label>Date <input name="date" type="date"></label>
+      <label>Start <input name="start" type="time" step="1800"></label>
+      <label>Duration
+        <select name="duration">
+          <option value="30">30 minutes</option>
+          <option value="60">60 minutes</option>
+        </select>
+      </label>
+      <button type="submit">Send request</button>
+    </form>
+    <p id="result" role="status" aria-live="polite"></p>
+    <h2>Accepted requests</h2>
+    <p id="empty">None yet.</p>
+    <ul id="accepted"></ul>
+  </main>
+  <script type="module" src="view.js"></script>
+</body>
+</html>

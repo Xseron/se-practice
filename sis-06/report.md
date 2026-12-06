@@ -474,111 +474,112 @@ For each finding give: a number, the area, the file and line or function, what i
     27	}
 ```
 
-The answer, pasted unedited:
+The answer, pasted unedited (every line indented by two spaces, so the checker does not read the
+answer's `### N.` lines as headings of this report; no other change):
 
 ```text
-I couldn't check the code against `report.md` §2.3/§5 or run `test.mjs`, because every tool call in this session returned empty output. This review uses only the code you pasted and the contract in your message. Each reproduction step is written so you can run it yourself.
+  I couldn't check the code against `report.md` §2.3/§5 or run `test.mjs`, because every tool call in this session returned empty output. This review uses only the code you pasted and the contract in your message. Each reproduction step is written so you can run it yourself.
 
----
+  ---
 
-### 1. Failure handling / Correctness: `view.js:9-15` (`store.load`) and `logic.js:17` (`decide`)
-**What's wrong:** `load()` only checks that the stored value is an array, not what's inside it. Bad elements cause two problems:
-- **Overlap check is silently skipped.** If an entry has no `startMin`/`endMin` (or holds strings), `overlaps` compares against `undefined`, which always returns `false`. Overlapping bookings are then accepted.
-- **Uncaught crash.** An entry like `null` makes `e.date` throw a `TypeError` in `decide`, and in `renderList` (`view.js:34`). This happens outside any `try`, so the user gets no message at all. The `renderList` at load time (`view.js:55`) also throws, so the list never appears.
+  ### 1. Failure handling / Correctness: `view.js:9-15` (`store.load`) and `logic.js:17` (`decide`)
+  **What's wrong:** `load()` only checks that the stored value is an array, not what's inside it. Bad elements cause two problems:
+  - **Overlap check is silently skipped.** If an entry has no `startMin`/`endMin` (or holds strings), `overlaps` compares against `undefined`, which always returns `false`. Overlapping bookings are then accepted.
+  - **Uncaught crash.** An entry like `null` makes `e.date` throw a `TypeError` in `decide`, and in `renderList` (`view.js:34`). This happens outside any `try`, so the user gets no message at all. The `renderList` at load time (`view.js:55`) also throws, so the list never appears.
 
-**Reproduce:** in DevTools, run `localStorage.setItem('consultation-requests', JSON.stringify([{date:'2027-02-15',start:'10:00',end:'11:00'}]))`, reload, and book 2027-02-15 10:00. It is accepted, which is a double booking. Then try `'[null]'`, reload, and submit anything. Nothing happens and the console shows a `TypeError`.
+  **Reproduce:** in DevTools, run `localStorage.setItem('consultation-requests', JSON.stringify([{date:'2027-02-15',start:'10:00',end:'11:00'}]))`, reload, and book 2027-02-15 10:00. It is accepted, which is a double booking. Then try `'[null]'`, reload, and submit anything. Nothing happens and the console shows a `TypeError`.
 
-**Severity:** High. It breaks the "not overlapping" rule, and the user sees no error.
+  **Severity:** High. It breaks the "not overlapping" rule, and the user sees no error.
 
-### 2. Failure handling: `view.js:13-14` together with `logic.js:27-29`
-**What's wrong:** If the stored JSON can't be parsed, `load()` returns `[]`. The next successful submit then saves `[newEntry]` over the old data. All previously accepted requests are lost without any message. This also undermines "if saving fails… nothing changes": the read failure is hidden, and the write that follows destroys data.
+  ### 2. Failure handling: `view.js:13-14` together with `logic.js:27-29`
+  **What's wrong:** If the stored JSON can't be parsed, `load()` returns `[]`. The next successful submit then saves `[newEntry]` over the old data. All previously accepted requests are lost without any message. This also undermines "if saving fails… nothing changes": the read failure is hidden, and the write that follows destroys data.
 
-**Reproduce:** run `localStorage.setItem('consultation-requests','[{"date":"2027-02-15"')` (truncated JSON), reload, and submit a valid request. Then check `localStorage`: only the new entry is left.
+  **Reproduce:** run `localStorage.setItem('consultation-requests','[{"date":"2027-02-15"')` (truncated JSON), reload, and submit a valid request. Then check `localStorage`: only the new entry is left.
 
-**Severity:** High, because it causes data loss.
+  **Severity:** High, because it causes data loss.
 
-### 3. Correctness: `validate.js:58-67` (rule order)
-**What's wrong:** The contract lists the rules in this order: weekday, start ≥ 10:00, end ≤ 19:00, :00/:30, not before today. The code checks them in a different order: date validity, **past**, weekday, **minutes**, open, **duration**, close. Since only the first failing rule's message is shown, inputs that break more than one rule get a different message than the contract implies:
-- A past Saturday shows "The date is in the past." instead of the weekday message.
-- 09:15 shows the minutes message instead of "Consultations start at 10:00 or later."
-- An invalid duration combined with a bad start shows the start message.
+  ### 3. Correctness: `validate.js:58-67` (rule order)
+  **What's wrong:** The contract lists the rules in this order: weekday, start ≥ 10:00, end ≤ 19:00, :00/:30, not before today. The code checks them in a different order: date validity, **past**, weekday, **minutes**, open, **duration**, close. Since only the first failing rule's message is shown, inputs that break more than one rule get a different message than the contract implies:
+  - A past Saturday shows "The date is in the past." instead of the weekday message.
+  - 09:15 shows the minutes message instead of "Consultations start at 10:00 or later."
+  - An invalid duration combined with a bad start shows the start message.
 
-`report.md` §2.3 may define this exact order. If it does, this isn't a bug, but the contract you gave me and the code disagree, so check one against the other.
+  `report.md` §2.3 may define this exact order. If it does, this isn't a bug, but the contract you gave me and the code disagree, so check one against the other.
 
-**Reproduce:** call `validate({...valid, date:'2026-01-03'}, '2026-12-06')` (a past Saturday) and `validate({...valid, start:'09:15'}, ...)`, then compare the messages to the expected order.
+  **Reproduce:** call `validate({...valid, date:'2026-01-03'}, '2026-12-06')` (a past Saturday) and `validate({...valid, start:'09:15'}, ...)`, then compare the messages to the expected order.
 
-**Severity:** Medium. It is a spec-conformance issue, and graders tend to check it.
+  **Severity:** Medium. It is a spec-conformance issue, and graders tend to check it.
 
-### 4. Testing: `test.mjs` (whole file)
-**What's wrong:** The file has no assertions. It only prints `message | entries`, so it always exits with code 0 and can never fail. Someone has to compare the output against `report.md` §5 by eye. All cases also share one mutable `saved` array, so they depend on running in order. For example, T7 and T11 only pass if T1 ran first, and one early failure shifts every count after it.
+  ### 4. Testing: `test.mjs` (whole file)
+  **What's wrong:** The file has no assertions. It only prints `message | entries`, so it always exits with code 0 and can never fail. Someone has to compare the output against `report.md` §5 by eye. All cases also share one mutable `saved` array, so they depend on running in order. For example, T7 and T11 only pass if T1 ran first, and one early failure shifts every count after it.
 
-**Verify:** change `OPEN_MIN` to `9*60` and run `node test.mjs`. T10 now says "Accepted" and the script still exits 0.
+  **Verify:** change `OPEN_MIN` to `9*60` and run `node test.mjs`. T10 now says "Accepted" and the script still exits 0.
 
-**Severity:** Medium-High. The test runner gives no automatic signal when something regresses.
+  **Severity:** Medium-High. The test runner gives no automatic signal when something regresses.
 
-### 5. Testing: coverage gaps in `test.mjs`
-**What's wrong:** Several rules and boundaries are never tested:
-- Invalid topic.
-- Invalid duration (e.g. 45, `''`).
-- Off-grid minutes (10:15).
-- An impossible date (2027-02-30) and a malformed date.
-- Name length boundaries: 1, 2, 60, 61, and whitespace only.
-- `date === today`, which should be accepted.
-- Back-to-back bookings (10:00-10:30, then 10:30) to confirm the half-open interval doesn't produce a false clash.
-- A clash on the *same* time but a *different* date.
-- Corrupt storage (findings 1 and 2).
-- `todayAlmaty()`, which isn't tested at all.
+  ### 5. Testing: coverage gaps in `test.mjs`
+  **What's wrong:** Several rules and boundaries are never tested:
+  - Invalid topic.
+  - Invalid duration (e.g. 45, `''`).
+  - Off-grid minutes (10:15).
+  - An impossible date (2027-02-30) and a malformed date.
+  - Name length boundaries: 1, 2, 60, 61, and whitespace only.
+  - `date === today`, which should be accepted.
+  - Back-to-back bookings (10:00-10:30, then 10:30) to confirm the half-open interval doesn't produce a false clash.
+  - A clash on the *same* time but a *different* date.
+  - Corrupt storage (findings 1 and 2).
+  - `todayAlmaty()`, which isn't tested at all.
 
-The `minutes`, `topic`, `duration`, and `date` messages are never produced by any test.
+  The `minutes`, `topic`, `duration`, and `date` messages are never produced by any test.
 
-**Verify:** search the output of `node test.mjs` for each `MESSAGES` value. Four of them never appear.
+  **Verify:** search the output of `node test.mjs` for each `MESSAGES` value. Four of them never appear.
 
-**Severity:** Medium.
+  **Severity:** Medium.
 
-### 6. Failure handling / Correctness: `view.js:21-23` (`todayAlmaty`)
-**What's wrong:** This function depends on `en-CA` locale data formatting dates as `YYYY-MM-DD`. That is a CLDR convention, not a guarantee, and it has changed between ICU versions before. If the output ever becomes something like `12/6/2026`, the string comparison `date < today` (`validate.js:60`) gives meaningless results without any error. Other gaps:
-- If `Asia/Almaty` isn't supported, `Intl` throws a `RangeError` inside the submit handler. Nothing catches it, and the user sees nothing.
-- Kazakhstan changed Almaty from UTC+6 to UTC+5 in March 2024. Browsers with older tzdata will compute "today" one hour off around midnight.
+  ### 6. Failure handling / Correctness: `view.js:21-23` (`todayAlmaty`)
+  **What's wrong:** This function depends on `en-CA` locale data formatting dates as `YYYY-MM-DD`. That is a CLDR convention, not a guarantee, and it has changed between ICU versions before. If the output ever becomes something like `12/6/2026`, the string comparison `date < today` (`validate.js:60`) gives meaningless results without any error. Other gaps:
+  - If `Asia/Almaty` isn't supported, `Intl` throws a `RangeError` inside the submit handler. Nothing catches it, and the user sees nothing.
+  - Kazakhstan changed Almaty from UTC+6 to UTC+5 in March 2024. Browsers with older tzdata will compute "today" one hour off around midnight.
 
-**Verify:** in Node, compare `new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty'}).format(d)` with `formatToParts` for a time like `2026-12-06T18:30Z`. Also try a runtime built with small-icu.
+  **Verify:** in Node, compare `new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Almaty'}).format(d)` with `formatToParts` for a time like `2026-12-06T18:30Z`. Also try a runtime built with small-icu.
 
-**Severity:** Medium.
+  **Severity:** Medium.
 
-### 7. Maintainability / Correctness: `logic.js:19`, duplicated derived state
-**What's wrong:** Each stored entry keeps both `start`/`end` (strings) and `startMin`/`endMin` (numbers). The overlap check uses only the numbers, while the list display and sorting use only the strings. If the two ever disagree (hand edits, a future schema change, the case in finding 1), the screen shows one time and the clash check uses another.
+  ### 7. Maintainability / Correctness: `logic.js:19`, duplicated derived state
+  **What's wrong:** Each stored entry keeps both `start`/`end` (strings) and `startMin`/`endMin` (numbers). The overlap check uses only the numbers, while the list display and sorting use only the strings. If the two ever disagree (hand edits, a future schema change, the case in finding 1), the screen shows one time and the clash check uses another.
 
-**Verify:** store an entry with `start:'10:00', startMin: 900`. The list shows 10:00, but a new 10:00 booking is accepted.
+  **Verify:** store an entry with `start:'10:00', startMin: 900`. The list shows 10:00, but a new 10:00 booking is accepted.
 
-**Severity:** Medium. It is the root cause behind finding 1.
+  **Severity:** Medium. It is the root cause behind finding 1.
 
-### 8. Security / Privacy: `view.js:6-18`
-**What's wrong:** Rendering through `textContent` handles XSS correctly. However, every applicant's name and e-mail is stored in plain text in `localStorage` with no expiry. Anyone using the same browser profile can read them, and the list shows other applicants' names (`view.js:37`). Also, all checks run on the client, so any user can edit storage to remove other bookings or skip validation. The "accepted" state can't be trusted by anyone other than that browser's user.
+  ### 8. Security / Privacy: `view.js:6-18`
+  **What's wrong:** Rendering through `textContent` handles XSS correctly. However, every applicant's name and e-mail is stored in plain text in `localStorage` with no expiry. Anyone using the same browser profile can read them, and the list shows other applicants' names (`view.js:37`). Also, all checks run on the client, so any user can edit storage to remove other bookings or skip validation. The "accepted" state can't be trusted by anyone other than that browser's user.
 
-**Verify:** submit a request, open a new tab on the same origin, and look in DevTools → Application → Local Storage.
+  **Verify:** submit a request, open a new tab on the same origin, and look in DevTools → Application → Local Storage.
 
-**Severity:** Medium. That is acceptable for a classroom prototype, but it should be listed as a known limitation.
+  **Severity:** Medium. That is acceptable for a classroom prototype, but it should be listed as a known limitation.
 
-### 9. Correctness (minor): `validate.js:47, 52, 55`
-**What's wrong:**
-- `name.length` counts UTF-16 code units. A single emoji such as `"😀"` has length 2 and passes the minimum of 2 characters.
-- `Number(raw.duration)` treats `'30.0'`, `' 30 '`, and `'3e1'` as valid.
-- The 100-character e-mail limit isn't in the contract you gave. It's an extra rule that shows the generic e-mail message.
-- `EMAIL_RE` accepts `a@b..c`.
+  ### 9. Correctness (minor): `validate.js:47, 52, 55`
+  **What's wrong:**
+  - `name.length` counts UTF-16 code units. A single emoji such as `"😀"` has length 2 and passes the minimum of 2 characters.
+  - `Number(raw.duration)` treats `'30.0'`, `' 30 '`, and `'3e1'` as valid.
+  - The 100-character e-mail limit isn't in the contract you gave. It's an extra rule that shows the generic e-mail message.
+  - `EMAIL_RE` accepts `a@b..c`.
 
-**Reproduce:** run `validate({...valid, name:'😀'}, today)` and see `ok: true`.
+  **Reproduce:** run `validate({...valid, name:'😀'}, today)` and see `ok: true`.
 
-**Severity:** Low.
+  **Severity:** Low.
 
-### 10. Maintainability / Testing: `view.js:8-30, 55`
-**What's wrong:** `view.js` sets up the store and queries the DOM as soon as it is imported. That makes it impossible to load in Node or a test harness, and `store` can't be injected or swapped. As a result, the real `localStorage` adapter (where findings 1 and 2 live) has no test coverage. `logic.js` is cleanly separated and testable, but the storage adapter, not `logic.js`, is where the failures happen.
+  ### 10. Maintainability / Testing: `view.js:8-30, 55`
+  **What's wrong:** `view.js` sets up the store and queries the DOM as soon as it is imported. That makes it impossible to load in Node or a test harness, and `store` can't be injected or swapped. As a result, the real `localStorage` adapter (where findings 1 and 2 live) has no test coverage. `logic.js` is cleanly separated and testable, but the storage adapter, not `logic.js`, is where the failures happen.
 
-**Verify:** try `import('./view.js')` from Node. It throws `ReferenceError: document is not defined`.
+  **Verify:** try `import('./view.js')` from Node. It throws `ReferenceError: document is not defined`.
 
-**Severity:** Low-Medium.
+  **Severity:** Low-Medium.
 
----
+  ---
 
-**Overall:** `logic.js` and `validate.js` are clean and mostly match the contract. The save-failure path in `submit` is correct: storage is untouched and the right message is shown. The weak points are trusting whatever is in `localStorage` (findings 1, 2, 7) and a test runner that can't fail (findings 4, 5).
+  **Overall:** `logic.js` and `validate.js` are clean and mostly match the contract. The save-failure path in `submit` is correct: storage is untouched and the right message is shown. The weak points are trusting whatever is in `localStorage` (findings 1, 2, 7) and a test runner that can't fail (findings 4, 5).
 ```
 
 ### 6.2 The findings, investigated
@@ -988,4 +989,4 @@ Use the same IDs as `known_fails` in `submission.yml`. Write `none` if the run i
 
 | Check | Why it stays |
 | --- | --- |
-| | |
+| L16 | The reflection (§10) must be written by David in his own words, without the assistant; it is not written at the time of this run. |

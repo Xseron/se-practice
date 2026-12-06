@@ -15,12 +15,15 @@ no third-party requests.
 index.html  about.html  projects.html  watches.html  contact.html  privacy.html  404.html
 css/style.css          shared styles (dark theme, responsive from 360 px)
 js/i18n.js             language detection, loading, switching (localStorage "lang", ?lang=)
-js/nav.js              menu button under 720 px
+js/nav.js              menu button under 1080 px
 js/contact.js          Copy button + validated form that opens a mailto: link
 i18n/{en,ru,kk}.json   all translatable texts
 img/me.webp            photo, 400x400, < 40 KB, EXIF stripped (add it yourself)
 .htaccess              301 to https, ErrorDocument 404, UTF-8, security headers
+partials/              header.html and footer.html: the single source of the shared header/footer
+tools/sync.mjs         copies partials/ into the pages (Node, no dependencies)
 tools/check-i18n.js    translation checker (Node, no dependencies)
+tools/e2e.mjs          end-to-end tests (Playwright; npm i first)
 AGENTS.md              rules for coding agents
 ```
 
@@ -54,6 +57,24 @@ Check the translations:
 node tools/check-i18n.js   # exits 1 if a key is missing or empty in any language
 ```
 
+Change the header or footer only in `partials/`, then copy it into all seven pages:
+
+```bash
+node tools/sync.mjs          # rewrites the blocks between <!-- include:… --> markers
+node tools/sync.mjs --check  # exits 1 if a page is out of date (run before committing)
+```
+
+The pages stay complete HTML, so the site works without running anything; the script only
+refreshes the copies. After deploying, set `SITE_ORIGIN` in `tools/sync.mjs` to the public
+URL and run it again, so the "Valid CSS" badge links to the validator for the live stylesheet.
+
+Run the end-to-end tests (`npm i` once; `node_modules/` is not committed):
+
+```bash
+node tools/e2e.mjs                      # local files
+node tools/e2e.mjs https://YOUR-DOMAIN  # the deployed site
+```
+
 ## Prepare the photo
 
 `img/me.webp` must be 400×400, under 40 KB, without metadata. With `cwebp`:
@@ -72,7 +93,8 @@ cwebp -q 75 -resize 400 400 -metadata none source.jpg -o img/me.webp
 3. Upload into `htdocs/` (File Manager or FTP, for example FileZilla with
    *Show hidden files* enabled so `.htaccess` is uploaded):
    - `*.html`, `css/`, `js/`, `i18n/`, `img/`, `.htaccess`
-   - **do not** upload `tools/`, `design/`, `README.md`, `AGENTS.md`, `.git/`
+   - **do not** upload `tools/`, `partials/`, `node_modules/`, `package*.json`, `README.md`,
+     `AGENTS.md`, `LICENSE.md`, `.gitignore`, `.git/`
      (`.htaccess` also blocks them, as a safety net).
 4. Check the deployed site:
    - `curl -I http://YOUR-DOMAIN/` → `301` with `Location: https://YOUR-DOMAIN/`

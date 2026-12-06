@@ -121,11 +121,11 @@ is optional: a question you asked me, and the answer, if any.
 
 | Checkpoint | Date | Commit | Questions asked | What changed |
 | --- | --- | --- | --- | --- |
-| CP1 Requirements | | | | |
-| CP2 Design | | | | |
-| CP3 Prototype | | | | |
-| CP4 Quality | | | | |
-| CP5 Launch | | | | |
+| CP1 Requirements | 2026-12-06 | `712599a` | — | §1–§3: baseline, FR-01–FR-11, NFR-01–NFR-07, US/AC, backlog, content inventory, personal-data decisions and privacy risks; planning review by AI (`chat/turn_planning.txt`) led to FR-11 and the testable AC wording |
+| CP2 Design | 2026-12-06 | `cb8502c` | — | §4: sitemap, desktop and mobile wireframes, use-case / sequence / component diagrams (`design/`), architecture and design decisions |
+| CP3 Prototype | 2026-12-06 | `b55dc98`, `169c3d4` | — | `b55dc98`: first AI output, committed unchanged; `169c3d4`: clean-up of invented content (watch criteria, false "hand-written" footer, stacks), real photo, Instagram/Threads (§5.2) |
+| CP4 Quality | 2026-12-06 | `79cd8ce`, `59e6973` | — | `79cd8ce`: e2e suite, html-validate and W3C CSS clean, licence and badges; `59e6973`: agentic review fixes (§8.3), `partials/` + `tools/sync.mjs`, tests T-22–T-24 |
+| CP5 Launch | | | | deploy to InfinityFree, checks on the public URL (§9), release tag `tsis-01-release` |
 
 ---
 
@@ -245,7 +245,11 @@ is none.
 
 | Component | Where it is used | Licence |
 | --- | --- | --- |
-| none | no template, framework, icon set, web font or library: HTML, CSS, JS and SVG icons are written for this site | — |
+| W3C "Valid CSS" badge (`img/vcss-blue.png`) | footer badges, linked to the W3C CSS validator | W3C badge, used as W3C allows for pages whose CSS validates (verified in §7.3) |
+| Brand icons drawn after the GitHub, LinkedIn, Telegram, Instagram and Threads logos (inline SVG paths) | footer and Contact links | trademarks of their owners, used only to link to David's own profiles |
+| Playwright 1.57.0, axe-core 4.11.0 (dev dependencies, not deployed) | `tools/e2e.mjs` tests | Apache-2.0 (Playwright), MPL-2.0 (axe-core) |
+
+No template, CSS framework, icon library or web font. The site's own content is published under CC BY-NC-SA 4.0 (`site/LICENSE.md`).
 
 ---
 
@@ -340,8 +344,8 @@ Every acceptance criterion from §2.3. **Result:** `PASS` or `FAIL`.
 | AC-01 | FR-04, NFR-01 | T-05 (layout) and the Home screenshot `evidence/launch-desktop.png` | PASS |
 | AC-02 | FR-06 | T-07 | PASS |
 | AC-03 | FR-02, FR-03 | T-02 | PASS |
-| AC-04 | NFR-01, NFR-04 | T-05, T-06 | PASS |
-| AC-05 | FR-08, NFR-06 | T-08, T-09 | PASS |
+| AC-04 | NFR-01, NFR-04 | T-05, T-06, T-23 | PASS |
+| AC-05 | FR-08, NFR-06 | T-08, T-09, T-22 | PASS |
 | AC-06 | FR-09, NFR-05 | manual: Privacy read in all three languages (§7.4), T-04 | PASS |
 | AC-07 | FR-02, NFR-07 | T-04, `node tools/check-i18n.js` | PASS |
 | AC-08 | FR-03 | T-03 | PASS |
@@ -355,24 +359,30 @@ accessibility, browser compatibility, error handling, deployed-site: all nine at
 
 | ID | Category | Steps | Expected | Observed | Result | Environment |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | navigation | open each of the six pages; follow the header links | every link resolves; the current page has `aria-current="page"` (Privacy: its footer link) | six pages, header links resolve, current page has aria-current | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-01 | navigation | open each of the six pages; follow the header links | every link resolves to an existing page; exactly the current page has `aria-current="page"` in the menu | six pages, header links resolve, current page has aria-current | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-02 | language switching | About in English, press KK | same page, `?lang=kk`, `<html lang="kk">`, Kazakh title, all nine Kazakh letters | after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-03 | language switching | choose RU on Home, then open projects.html without `?lang` | Projects opens in Russian | projects.html opened without ?lang after RU on Home: lang=ru | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-04 | language switching | compare every ru/kk string with English | no string left identical to English | strings identical to English in ru/kk: 0 () | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-04 | language switching | compare every ru/kk string with English; run `check-i18n.js` | no string left identical to English; checker exits 0 | strings identical to English in ru/kk: 0; check-i18n.js ok | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-05 | responsive layout | 6 pages in Kazakh at 360, 375, 720, 1280, 1920 px | `scrollWidth <= width` everywhere | scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-06 | responsive layout | Home at 375 px, tap the menu button | five links visible, `aria-expanded=true` | after tap: 5 visible links, aria-expanded=true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-07 | links | collect every `a[href]` on six pages | internal files exist; external links `target=_blank` with `noopener` | 137 links on 6 pages: internal files exist, external ones target=_blank rel=noopener | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-06 | responsive layout | Home at 375 px, tap the menu button | six links visible, `aria-expanded=true` | after tap: 6 visible links, aria-expanded=true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-07 | links | collect every `a[href]` on six pages | internal files exist; external links `target=_blank` with `noopener` | 145 links on 6 pages: internal files exist, external ones target=_blank rel=noopener | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-08 | forms | Contact in RU: empty name, e-mail `abc`, empty message, submit | not sent; a Russian error next to each field | empty name + "abc": 3 Russian messages: Введите имя. / Введите e-mail в формате name@example.com. / Сообщение должно содержать не менее 10 символов. | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-09 | forms | valid name, e-mail and a message containing `<b>` and `&`, submit | a `mailto:david.torossyan@pm.me` link with the encoded values, `<b>` as text | valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81% | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-09 | forms | valid input; the name carries `<img src=x onerror=…>`, the message `<b>`, `&` and `%`; submit | a `mailto:david.torossyan@pm.me` link with encoded values (`%26`, `%25`); the payload is not executed and no element is injected | valid input (name with an <img onerror> payload) -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0...; & and % encoded: true; payload executed: false; injected elements: 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-10 | accessibility | axe-core 4.11 on seven pages in Kazakh | no serious or critical violation | axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-11 | accessibility | Tab 40 times through Contact | language links and the submit button reached, visible focus on every element | 40 Tabs reached 29 elements; language buttons yes; focus visible on all: true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-12 | error handling | open `/no-such-page.html?lang=ru` | 404 page in Russian with a link home | /no-such-page.html: status 404, lang=ru, link home true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-13 | error handling | block `i18n/kk.json`, open About with `?lang=kk` | page stays visible in English, no blank page | kk.json blocked: page visible=visible, h1="About me", lang=en | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-14 | error handling | JavaScript disabled, open About | full English text, title and navigation | JavaScript off: h1="About me", 1570 chars of text, title "About — David Torossyan" | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-11 | accessibility | Tab 40 times through Contact | language links and the submit button reached, visible focus on every element | 40 Tabs reached 31 elements; language buttons yes; focus visible on all: true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-12 | error handling | save RU, open `/no-such-page.html` | status 404, the 404 page in Russian, a link home | /no-such-page.html: status 404, lang=ru, link home true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-13 | error handling | block `i18n/kk.json`, open About with `?lang=kk` | page stays visible in English (`lang=en`), no blank page | kk.json blocked: page visible=visible, h1="About me", lang=en | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-14 | error handling | JavaScript disabled, open About | full English text, title and navigation | JavaScript off: h1="About me", 1578 chars of text, title "About — David Torossyan" | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-15 | browser compatibility | About in Firefox (Gecko), switch to KK | lang=kk, no JavaScript error | Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 | T-16 | browser compatibility | About in WebKit (Safari engine), switch to KK | lang=kk, no JavaScript error | WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-17 | performance | load every page in every language, sum all response bodies | heaviest page under 500 KB | heaviest page about/kk: 42.2 KB (budget 500 KB) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
-| T-18 | deployed-site | run `node tools/e2e.mjs https://<public URL>` against InfinityFree | the same 17 checks pass on the public URL; 404 answers with status 404 | not run yet: the site is not deployed | FAIL | InfinityFree (pending) |
+| T-17 | performance | load every page in every language, sum all response bodies | heaviest page under 500 KB | heaviest page contact/kk: 37.6 KB (budget 500 KB) | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-18 | deployed-site | run `node tools/e2e.mjs https://<public URL>` against InfinityFree | the same 23 checks pass on the public URL; 404 answers with status 404 | not run yet: the site is not deployed | FAIL | InfinityFree (pending) |
+| T-19 | privacy | fresh browser: 6 pages × 3 languages | no cookies, no request to another host, only the `lang` key in localStorage | 18 page loads: cookies 0, other hosts 0, localStorage keys [lang] | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-20 | error handling | make `localStorage` throw (private mode), open About, switch to KK | page works, lang=kk, no uncaught error | localStorage throws: switch to KK -> lang=kk, uncaught errors 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-21 | error handling | collect `pageerror` events during T-01–T-14 and T-22–T-24 | no JavaScript error on any page | JavaScript errors on all pages during T-01 to T-14 and T-22 to T-24: 0 | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-22 | forms | Contact in RU: a valid 1399-character Russian message, submit; then a short message | long: localized error on the message field, no `mailto:` link (URL would exceed 2000 characters); short: link of at most 2000 characters | 1399-char Russian message: error "Слишком длинно для почтовой ссылки. Сокр...", aria-invalid=true, mailto shown false; short message: mailto shown true, 450 chars | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-23 | maintainability | `node tools/sync.mjs --check`; open the six pages | exit 0 (every page matches `partials/`); 6 menu links, 1 `aria-current`, 6 social links on each page | sync.mjs --check exit 0 (all 7 pages up to date); 6 pages: 6 nav links, 1 aria-current, 6 social links each | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
+| T-24 | error handling | open the nested missing URL `/a/b/c` | 404 page styled, home link `/`, all images load (absolute paths) | /a/b/c: stylesheet applied true, h1="Page not found", home link "/", images loaded true | PASS | local build in Playwright 1.57 (`node tools/e2e.mjs`) |
 
 ### 7.3 Automated checks
 
@@ -381,32 +391,39 @@ The tool, what it checked, and its real output or score.
 | Tool | What it checked | Result |
 | --- | --- | --- |
 | axe-core 4.11 (in T-10) | WCAG rules on seven pages in Kazakh | 0 violations of any impact |
-| html-validate 9.7.2 (`npx html-validate *.html`) | HTML of the seven pages | first run 21 errors (lower-case doctype; `aria-label` on `<ul>`), fixed; second run 0 problems |
-| W3C CSS Validator (jigsaw.w3.org, CSS level 3 + SVG) | `css/style.css` | no error, 11 warnings (vendor prefix, CSS variables not checked, deprecated `clip` and `break-word`) |
-| `node tools/check-i18n.js` | the same keys, none empty, in kk/ru/en | OK, 133 keys |
-| Playwright page-weight measure (T-17) | bytes of every page per language | heaviest 39.9 KB |
+| `node tools/sync.mjs --check` (in T-23) | header and footer of all seven pages equal `partials/` | exit 0, all 7 pages up to date |
+| html-validate 9.7.2 (`npx html-validate *.html`) | HTML of the seven pages | first run 21 errors (lower-case doctype; `aria-label` on `<ul>`), fixed; second run 0 problems; rerun after the review fixes 0 problems |
+| W3C CSS Validator (jigsaw.w3.org, CSS level 3 + SVG) | `css/style.css` | no error, 11 warnings (vendor prefix, CSS variables not checked, deprecated `clip` and `break-word`); same result after the breakpoint change |
+| `node tools/check-i18n.js` | the same keys, none empty, in kk/ru/en | OK, 134 keys (133 + `contact.errMsgEncoded` from the review) |
+| Playwright page-weight measure (T-17) | bytes of every page per language | heaviest 37.6 KB (contact/kk) |
 
 ```text
-$ node tools/e2e.mjs
+$ node tools/e2e.mjs      (run after the review fixes, commit 59e6973)
 PASS  T-01  navigation             six pages, header links resolve, current page has aria-current
 PASS  T-02  language switching     after KK on About: /about.html?lang=kk, lang=kk, title="Мен туралы — David Torossyan", Kazakh letters found 9/9 (әғқңөұүһі)
 PASS  T-03  language switching     projects.html opened without ?lang after RU on Home: lang=ru
-PASS  T-04  language switching     strings identical to English in ru/kk: 0 ()
+PASS  T-04  language switching     strings identical to English in ru/kk: 0; check-i18n.js ok
 PASS  T-05  responsive layout      scrollWidth <= width for 6 pages x 5 widths (360-1920), Kazakh texts
-PASS  T-06  responsive layout      after tap: 5 visible links, aria-expanded=true
-PASS  T-07  links                  137 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
+PASS  T-06  responsive layout      after tap: 6 visible links, aria-expanded=true
+PASS  T-07  links                  145 links on 6 pages: internal files exist, external ones target=_blank rel=noopener
 PASS  T-08  forms                  empty name + "abc": 3 Russian messages: Введите имя. | Введите e-mail в формате name@example.com. | Сообщение должно содержать не менее 10 символов.
-PASS  T-09  forms                  valid input -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%81%20%D1%81%
+PASS  T-09  forms                  valid input (name with an <img onerror> payload) -> mailto:david.torossyan@pm.me?subject=%D0%A1%D0%BE%D0%BE%D0%B1%D1%89%D0...; & and % encoded: true; payload executed: false; injected elements: 0
 PASS  T-10  accessibility          axe-core 4.11 on 7 pages (kk): 0 serious/critical, 0 minor/moderate
-PASS  T-11  accessibility          40 Tabs reached 29 elements; language buttons yes; focus visible on all: true
+PASS  T-11  accessibility          40 Tabs reached 31 elements; language buttons yes; focus visible on all: true
 PASS  T-12  error handling         /no-such-page.html: status 404, lang=ru, link home true
 PASS  T-13  error handling         kk.json blocked: page visible=visible, h1="About me", lang=en
-PASS  T-14  error handling         JavaScript off: h1="About me", 1570 chars of text, title "About — David Torossyan"
+PASS  T-22  forms                  1399-char Russian message: error "Слишком длинно для почтовой ссылки. Сокр...", aria-invalid=true, mailto shown false; short message: mailto shown true, 450 chars
+PASS  T-23  maintainability        sync.mjs --check exit 0 (all 7 pages up to date); 6 pages: 6 nav links, 1 aria-current, 6 social links each
+PASS  T-24  error handling         /a/b/c: stylesheet applied true, h1="Page not found", home link "/", images loaded true
+PASS  T-14  error handling         JavaScript off: h1="About me", 1578 chars of text, title "About — David Torossyan"
 PASS  T-15  browser compatibility  Firefox (Playwright Gecko build) 144.0.2: About, switch to KK -> lang=kk, JS errors 0
 PASS  T-16  browser compatibility  WebKit (Safari engine, Playwright build) 26.0: About, switch to KK -> lang=kk, JS errors 0
-PASS  T-17  performance            heaviest page about/kk: 42.2 KB (budget 500 KB)
+PASS  T-17  performance            heaviest page contact/kk: 37.6 KB (budget 500 KB)
+PASS  T-19  privacy                18 page loads: cookies 0, other hosts 0, localStorage keys [lang]
+PASS  T-20  error handling         localStorage throws: switch to KK -> lang=kk, uncaught errors 0
+PASS  T-21  error handling         JavaScript errors on all pages during T-01 to T-14 and T-22 to T-24: 0
 
-17 tests, 17 PASS, 0 FAIL (local files)
+23 tests, 23 PASS, 0 FAIL (local files)
 
 $ npx html-validate@9 *.html      (second run, after the fixes)
 (no output: 0 problems)
@@ -468,10 +485,10 @@ What the assistant received, instead of a vague prompt.
 
 | Context | How I gave it |
 | --- | --- |
-| Requirements | |
-| Repository map | |
-| Constraints | |
-| Relevant files | |
+| Requirements | Every prompt after planning starts with §2.2 (FR-01–FR-11, NFR-01–NFR-07) and §2.3 (US-01–US-08, AC-01–AC-09) pasted verbatim, so the assistant checks against IDs rather than a summary. The test-review and code-review answers cite those IDs (`chat/resp_testing.md`, `chat/resp_review.md`). |
+| Repository map | A `===== repository map =====` block with the file list of `site/` (without `node_modules/`), so the assistant knows which files exist even when they are not pasted. The reviewer used it to say which files it had *not* seen and which findings therefore need verification. |
+| Constraints | Stated in the first lines of each prompt (static HTML/CSS/vanilla JS, no framework or build step, no CDN or web fonts, InfinityFree, < 500 KB per page, pages readable without JS) and kept as rules in `site/AGENTS.md`: facts only from the site, no personal data beyond §3.2, NDA wording, no third-party requests, no `innerHTML`, CSP `'self'`. |
+| Relevant files | Only the files the task touches, each in full under a `===== path =====` header: the failing tests, test output and the privacy page header/footer for debugging (`turn_debug.txt`); `tools/e2e.mjs` plus the last run for the test review; `index.html` and `js/nav.js` for the refactor; index, contact, all JS, CSS, `.htaccess` and `kk.json` for the code review. |
 
 ### 8.2 The agentic review
 
@@ -479,8 +496,25 @@ The prompt you sent the reviewing agent, exactly. It reviews the code against yo
 security, accessibility and maintainability.
 
 ```text
-(paste here)
+Act as a code reviewer. Review this static three-language personal website against my requirements (below), and for security, accessibility and maintainability. Report findings ordered by severity; for each give the file and line or selector, why it matters, and a concrete fix. Mark which findings you are certain of and which need verification. Do not praise; at most 12 findings.
+
+[§2.2 Requirements and §2.3 User stories and acceptance criteria of this report, pasted verbatim]
+
+===== repository map =====
+[file list of site/, 25 files]
+
+===== index.html =====
+===== contact.html =====
+===== js/i18n.js =====
+===== js/nav.js =====
+===== js/contact.js =====
+===== css/style.css =====
+===== .htaccess =====
+===== i18n/kk.json =====
+[each file pasted in full under its header]
 ```
+
+The full prompt as sent, with all files, is `chat/turn_review.txt`; the answer is `chat/resp_review.md` (12 findings). Sent to `claude-opus-5-5` in a fresh session with no tools (`claude -p --tools ""`), so the reviewer saw only what is above.
 
 ### 8.3 Suggestions and decisions
 
@@ -488,11 +522,16 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 
 | # | Suggestion | Decision | Reason | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | | | | |
-| 2 | | | | |
-| 3 | | | | |
-| 4 | | | | |
-| 5 | | | | |
+| 1 | Review #3: Privacy is missing from the main navigation (FR-01); check that six labels fit in KK/RU | accepted | FR-01 requires all six pages in the navigation bar, and on Privacy no menu item could carry `aria-current`. Measuring the header after the change showed 2–3 rows between 720 and 1040 px in KK/RU, so the menu breakpoint moved to 1080 px (CSS and `nav.js`); NFR-01/NFR-04 updated | `59e6973`; T-01, T-06 (6 links after tap), T-23 (6 nav links, 1 `aria-current` on each page) |
+| 2 | Review #1: a 1500-character Russian message makes a `mailto:` URL of ~9000 characters, which mail handlers cut | accepted | The arithmetic is right (a Cyrillic letter is 6 characters encoded). The submit handler now checks the finished URL (≤ 2000 characters) and shows a new localized error `contact.errMsgEncoded` next to the message; FR-08 updated | `site/js/contact.js` (`MAILTO_MAX`), T-22: 1399-character Russian message → error, no link; short message → 450-character link |
+| 3 | Review #11: `.htaccess` gaps — `package*.json`, `.gitignore`, `LICENSE.md` not blocked, no HSTS, HTTPS redirect inside `<IfModule>` | accepted | Removed the `<IfModule>` around the redirect so a missing module fails loudly; blocked `partials/`, `node_modules/`, `package*.json`, `.gitignore`, `LICENSE.md`; added HSTS for HTTPS responses | `site/.htaccess`; checked with `curl` on the deployed site in §9.2 |
+| 4 | Review #5: the 404 page breaks at nested URLs if it uses relative paths | accepted | `404.html` already used absolute paths for CSS, JS and links, but the footer's W3C badge image was still relative (`img/vcss-blue.png`) and broke at `/a/b/c`. The sync script now writes `{{root}}` = `/` into the 404 page's header and footer | T-24: `/a/b/c` → stylesheet applied, home link `/`, all images loaded |
+| 5 | Review #12: the "Valid CSS" badge links to `check/referer` with `rel="noreferrer"`, so the validator gets no page to check | accepted | Correct: `noreferrer` and the `strict-origin-when-cross-origin` policy both remove the page URL. The badge now links to `validator?uri=<site>/css/style.css` (filled from `SITE_ORIGIN` in `tools/sync.mjs` after deploy; until then, the validator's home page). The claim itself was verified: W3C CSS validator 0 errors (§7.3) | `site/partials/footer.html`, `site/tools/sync.mjs` |
+| 6 | Refactor (`chat/resp_refactor.md`): keep the header and footer once in `partials/` and copy them into the pages with a sync script, written in Go | corrected | The idea fits FR-11 (pages stay complete HTML, no JS include) and the "upload files" deploy. Corrected: written as `tools/sync.mjs` in Node instead of Go, because the project already uses Node for `check-i18n.js` and the e2e tests and Go would add a second toolchain for one script; the AI's header partial also lacked the Privacy item and the 404 page's absolute paths, so I added `{{root}}` and the sixth link. The first sync run fixed two real divergences the review reported (#6): `contact.html` had no Instagram/Threads links and `about.html` had a corrupted GitHub icon path (`2.330.66`) | `site/partials/`, `site/tools/sync.mjs`, AGENTS.md rule; T-23 (`sync.mjs --check` exit 0, 6 social links on every page) |
+| 7 | Review #7: remove "HSM integrations" from the Gamma Technologies texts as an extra NDA detail | rejected | David's decision: the same wording is already public in his own portfolio, so the site discloses nothing new. FR-06 and AGENTS.md now name HSM integrations explicitly. The other half of #7 was accepted: FR-04/FR-05 said "CS", the site says Software Engineering, so the requirements were corrected to match the facts | `report.md` §2.2 FR-04–FR-06 |
+| 8 | Review #2: InfinityFree's bot/JS challenge may hide the HTML from no-JS visitors and link-preview bots; move to GitHub Pages / Netlify | rejected | The assignment requires InfinityFree hosting. Instead, the risk is checked on the live URL (`curl` with a bot user agent, a no-JS browser profile) and recorded in §9.2/§9.3 as a hosting limitation if the challenge appears | §9.2, §9.3 |
+
+Not done before launch: #4 (an old `?lang` in history can override a newer saved choice), #8 (absolute `hreflang`, canonical, `og:image` — they need the final domain), #9 (mobile focus order: Menu before the language links), #10 (language links announced as "K K"). They stay in §9.1 *Known limitations*.
 
 ---
 

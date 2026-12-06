@@ -14,31 +14,31 @@ schema: 1
 assignment: "tsis-01"           # do not edit
 
 student:
-  name:                         # as in the university register
-  student_id:                   # e.g. 00X000000  (here only: never on the website)
+  name: "David Torossyan"       # as in the university register
+  student_id: 24B032064         # e.g. 00X000000  (here only: never on the website)
   group:                        # your group code, as in the timetable
-  github:                       # username only, not a URL
+  github: Xseron                # username only, not a URL
 
 assistant:
-  tool:                         # the vibe-coding platform or assistant, e.g. Bolt.new, Lovable, Cursor
-  model:                        # exactly as in report.md section 1, or: not displayed
+  tool: "Claude Code"           # the vibe-coding platform or assistant, e.g. Bolt.new, Lovable, Cursor
+  model: claude-opus-5-5        # exactly as in report.md section 1, or: not displayed
 
 site:                           # exactly as in report.md section 9.1
   url:                          # https://your-name.infinityfreeapp.com  - HTTPS, no student ID
   final_commit:                 # the commit the release was built from
   release_tag:                  # e.g. tsis-01-release
   launch_date:                  # YYYY-MM-DD
-  languages: []                 # the language codes of the site, e.g. [kk, ru, en]
-  authentication:               # none | implemented
+  languages: [kk, ru, en]       # the language codes of the site, e.g. [kk, ru, en]
+  authentication: none          # none | implemented
 
 counts:                         # the checker prints these under --json "measured"
-  functional_requirements:      # FR rows in report.md 2.2
-  nonfunctional_requirements:   # NFR rows in report.md 2.2
-  user_stories:                 # US rows in report.md 2.3
-  acceptance_criteria:          # AC rows in report.md 2.3
+  functional_requirements: 11   # FR rows in report.md 2.2
+  nonfunctional_requirements: 7 # NFR rows in report.md 2.2
+  user_stories: 8               # US rows in report.md 2.3
+  acceptance_criteria: 9        # AC rows in report.md 2.3
   tests:                        # executed tests in report.md 7.2
   tests_passed:                 # of those, PASS
-  exchanges:                    # complete exchanges in ai-evidence.md
+  exchanges: 6                  # complete exchanges in ai-evidence.md
 
 checker:                        # from your LAST run of python tests/check_tsis.py
   pass:
@@ -53,15 +53,19 @@ review_findings:
   # NFR-01), a story (US-01), a criterion (AC-01), a test (T-01), or a file.
   # Worthless:        "The agent found some accessibility problems"
   # Worth everything: "NFR-03: site/index.html had 4 images without alt; axe flagged them, fixed in a1b2c3d - accepted"
-  -
-  -
-  -
+  - "FR-01: Privacy was only in the footer; added to the menu of all pages, menu breakpoint moved to 1080 px after measuring 2-3 header rows in KK/RU (T-01, T-06, T-23), fixed in 59e6973 - accepted"
+  - "FR-08: a 1500-character Russian message made a ~9000-character mailto: URL; site/js/contact.js now refuses URLs over 2000 characters with a localized error (T-22), fixed in 59e6973 - accepted"
+  - "site/.htaccess: package*.json, .gitignore, LICENSE.md not blocked, no HSTS, HTTPS redirect inside IfModule; all fixed in 59e6973 - accepted"
+  - "FR-10: 404 page at nested URLs; the W3C badge image was still relative, fixed via {{root}} in site/partials/footer.html (T-24), 59e6973 - accepted"
+  - "NFR-07: header/footer copied into 7 pages had diverged (contact.html without Instagram/Threads); single source site/partials/ + site/tools/sync.mjs, written in Node instead of the suggested Go (T-23) - corrected"
+  - "FR-06: remove 'HSM integrations' as an NDA detail - rejected, the wording is already public in David's portfolio; FR-06 amended"
+  - "site/ hosting: move off InfinityFree because of its bot challenge - rejected, the brief requires InfinityFree; checked on the live URL in report 9.2"
 
 honesty:
-  free_plans_only:              # yes | no   no subscription, host or domain was bought
+  free_plans_only: no           # yes | no   no subscription, host or domain was bought
   content_truthful:             # yes | no   every fact about me on the site is true
-  no_private_data_published:    # yes | no   no student ID, address, phone, grades or documents
-  permissions_obtained:         # yes | no   for anything about another person (yes if there is none)
+  no_private_data_published: yes # yes | no   no student ID, address, phone, grades or documents
+  permissions_obtained: yes     # yes | no   for anything about another person (yes if there is none)
   translations_reviewed:        # yes | no   I reviewed every language myself
-  runs_unedited:                # yes | no   every prompt, response and result is pasted as it was
-  ai_usage_disclosed:           # yes | no   AI_USAGE.md and ai-evidence.md are complete
+  runs_unedited: yes            # yes | no   every prompt, response and result is pasted as it was
+  ai_usage_disclosed: yes       # yes | no   AI_USAGE.md and ai-evidence.md are complete

@@ -1,0 +1,124 @@
+Act as a software engineering assistant. Implement the Smart Campus availability contract in my plain HTML/JavaScript page (classic <script> files loaded from index.html, no framework, no build step; tests with Node 22 node:test). Keep all six acceptance criteria unchanged. Use fictional data only. Separate deterministic booking rules from presentation. Explain limitations and provide tests. Do not invent successful test results.
+
+===== The contract (README §3) =====
+## 3. The common contract
+
+The deck's scenario (slide 12): **one fictional campus room with a fixed set of existing bookings.
+A student selects a future start time and a duration. The system returns Available or Unavailable
+with a clear reason.** No real personal data, no login, no payment, no production database. The
+*Explain availability* feature of Week 11 is **not required**. It may stay in your project.
+
+### 3.1 The fixed data
+
+```text
+Room:            Room A-101 (fictional)
+Bookings:        B1 10:00-11:00    B2 14:00-15:00     (the same day as the request)
+Current time:    09:00 for every test case (an input on the page, so the tests do not depend
+                 on the clock)
+Room status:     blocked = no, unless a case says yes
+```
+
+Your Week 10–11 page already has B1 and a current-time field. **Add B2.** It makes T7 possible.
+
+### 3.2 Inputs and outputs (deck slide 24)
+
+| Field | Direction | Type and allowed values |
+| --- | --- | --- |
+| `start` | input | a time `HH:MM`, the same day |
+| `durationMinutes` | input | a whole number of minutes |
+| `roomBlocked` | input | yes / no |
+| `now` | input | a time `HH:MM` (09:00 in the tests) |
+| `bookings` | input | the fixed list of §3.1, never changed by a check |
+| `isAvailable` | output | true / false |
+| `reasonCode` | output | one of the six codes below |
+| `message` | output | the sentence the student sees |
+
+Keep the field names and the codes **spelled exactly as here** in both builds, even where a builder
+or a language would rename them. A renamed code is a different contract.
+
+### 3.3 The rules, in this order, and the six reason codes
+
+These are Week 11's codes, with the request given as a start and a duration (end = start + duration):
+
+| Order | Rule | `reasonCode` | Example `message` |
+| --- | --- | --- | --- |
+| 1 | the duration is not a whole number, or is 0 or less, or the end is after 24:00 | `invalid_time` | Enter a duration from 1 to 120 minutes. |
+| 2 | the start is not after the current time | `past_time` | Choose a start time later than now. |
+| 3 | the duration is more than 120 minutes | `too_long` | A booking can last at most 120 minutes. |
+| 4 | the room is blocked | `room_blocked` | Room A-101 is blocked. |
+| 5 | it overlaps a booking: `start < booking.end` and `end > booking.start` | `overlap` | Overlaps the booking 10:00-11:00. |
+| 6 | none of the above | `available` | Room A-101 is available 11:30-12:30. |
+
+The messages are examples: word yours as you like, but they must be clear (SC6). The codes and the
+order are fixed. A booking that only **touches** another one (ends at 14:00 when B2 starts at
+14:00) does not overlap.
+
+### 3.4 The shared acceptance criteria (deck slide 13)
+
+The deck numbers these AC1–AC6. Your project's suite already uses AC1–AC6 for Week 10's contract,
+in a different order, so this lab calls the shared criteria **SC1–SC6**. The text is the deck's:
+
+```text
+SC1 Start time must be in the future.
+SC2 Duration must be greater than zero and at most 120 minutes.
+SC3 Overlapping bookings are unavailable.
+SC4 Blocked room is unavailable.
+SC5 Display a clear decision without changing existing bookings.
+SC6 Invalid input receives understandable feedback.
+```
+
+### 3.5 The eight cases (deck slide 27)
+
+Every case uses the fixed data of §3.1 (now 09:00, B1 and B2, not blocked unless stated):
+
+| ID | Case | Input | Expected |
+| --- | --- | --- | --- |
+| T1 | valid free interval | 11:30, 60 min | Available · `available` |
+| T2 | overlap with an existing booking | 10:30, 60 min | Unavailable · `overlap` |
+| T3 | blocked room | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` |
+| T4 | duration = 0 | 11:30, 0 min | validation error · `invalid_time` |
+| T5 | duration = 121 minutes | 11:30, 121 min | validation error · `too_long` |
+| T6 | past start time | 08:00, 30 min | validation error · `past_time` |
+| T7 | adjacent, non-overlapping interval | 13:00, 60 min (ends when B2 starts) | Available · `available` |
+| T8 | booking data unchanged after checks | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` |
+
+Copy the **Input** and **Expected** columns into §6 of the worksheet **before you build anything**
+(deck slide 24: "prepare a common set of test inputs before implementation"). The checker compares
+your expected column with this table.
+
+---
+
+===== app/index.html (current) =====
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Campus Room Availability</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <h1>Smart Campus Room Availability</h1>
+    <p>Room A-101 (fictional). Starting point: the form only, no availability rules yet.</p>
+    <form id="check-form">
+      <label>Current time <input type="time" id="now" value="09:00"></label>
+      <label>Start <input type="time" id="start" value="11:30"></label>
+      <label>Duration (minutes) <input type="text" id="duration" value="60"></label>
+      <label class="inline"><input type="checkbox" id="blocked"> Room blocked</label>
+      <button type="submit">Check availability</button>
+    </form>
+    <p id="result">Not implemented yet.</p>
+    <h2>Existing bookings</h2>
+    <ul id="bookings"><li>B1 10:00-11:00</li></ul>
+  </main>
+</body>
+</html>
+===== app/style.css (current) =====
+body { font-family: system-ui, sans-serif; margin: 0; background: #f6f7f9; color: #1d2330; }
+.page { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
+form { display: grid; gap: 12px; background: #fff; padding: 16px; border-radius: 8px; border: 1px solid #d9dde5; }
+label { display: grid; gap: 4px; font-weight: 600; }
+label.inline { display: flex; align-items: center; gap: 8px; }
+input[type="time"], input[type="text"] { font: inherit; padding: 8px; border: 1px solid #b8bfcc; border-radius: 6px; }
+button { font: inherit; padding: 10px 14px; border: 0; border-radius: 6px; background: #2457c5; color: #fff; cursor: pointer; }

@@ -1,0 +1,188 @@
+Compare these code-based and low-code implementations against the same requirements and test evidence. Assess correctness, maintainability, portability, cost, and security. Identify unsupported assumptions. For each risk, provide the observable evidence needed to verify it. Do not treat a platform as secure merely because it is low-code.
+
+===== Worksheet §3: the common contract =====
+## 3. Task 2 — the common contract, before any build
+
+### 3.1 The user story
+
+<!-- One story both builds share: As a ..., I want ..., so that ... -->
+
+As a student, I want to enter a start time and a duration for Room A-101 and see at once whether
+the room is available and why not, so that I only ask for a slot that can really be booked.
+
+### 3.2 SC1–SC6, for both builds
+
+How each build will **show** the criterion: the field, the message, the rule.
+
+| ID | Criterion (the deck's) | Code-based build | Low-code build |
+| --- | --- | --- | --- |
+| SC1 | Start time must be in the future. | `start` ≤ `now` → `isAvailable` false, `reasonCode` `past_time`, message "Choose a start time later than now." (rule 2) | cell `reasonCode` formula: `start<=now` → `past_time`, same message in cell `message` (rule 2) |
+| SC2 | Duration must be greater than zero and at most 120 minutes. | not a whole number, ≤ 0 or end after 24:00 → `invalid_time` (rule 1); > 120 → `too_long` (rule 3); each with its message | same two branches in the `reasonCode` formula, in the same order; the duration cell is free text so `0`, `121` and `abc` can be typed |
+| SC3 | Overlapping bookings are unavailable. | `start < b.end && end > b.start` for B1 or B2 → `overlap`, message names the booking (rule 5) | `SUMPRODUCT` over the Bookings sheet with the same strict `<` / `>` → `overlap` (rule 5) |
+| SC4 | Blocked room is unavailable. | "Room blocked" checkbox ticked → `room_blocked`, "Room A-101 is blocked." (rule 4) | `roomBlocked` cell (list yes/no) = yes → `room_blocked` (rule 4) |
+| SC5 | Display a clear decision without changing existing bookings. | result panel shows Available/Unavailable, the code and the message; the bookings list is a frozen array the check only reads | `isAvailable`, `reasonCode`, `message` cells; B1 and B2 sit on a separate Bookings sheet that no formula writes to |
+| SC6 | Invalid input receives understandable feedback. | the message is a full sentence shown as text (never HTML), e.g. "Enter a duration from 1 to 120 minutes." | the `message` cell holds the same sentences, chosen by the `reasonCode` |
+
+### 3.3 Inputs and outputs
+
+| Field | Type and allowed values | Code-based control or value | Low-code control or value |
+| --- | --- | --- | --- |
+| `start` | a time `HH:MM`, the same day | HTML `<input type="time" id="start">` | cell `Check.B4`, text `HH:MM` |
+| `durationMinutes` | a whole number of minutes (anything may be typed; rule 1 rejects non-whole and ≤ 0) | HTML `<input type="text" id="duration">`, free text on purpose so `abc` reaches validation | cell `Check.B5`, free text |
+| `roomBlocked` | yes / no | HTML `<input type="checkbox" id="blocked">` | cell `Check.B6`, data-validation list `yes`,`no` |
+| `now` | a time `HH:MM` (09:00 in the tests) | HTML `<input type="time" id="now">`, default 09:00 | cell `Check.B3`, default `09:00` |
+| `bookings` | the fixed list B1 10:00-11:00, B2 14:00-15:00, never changed by a check | a frozen constant array `BOOKINGS` in `availability.js`, listed under "Existing bookings" | sheet `Bookings`, rows B1 and B2 (id, start, end) |
+| `isAvailable` | true / false | result panel: "Available" / "Unavailable" plus `isAvailable: true/false` | cell `Check.B9`, formula, TRUE / FALSE |
+| `reasonCode` | one of `invalid_time`, `past_time`, `too_long`, `room_blocked`, `overlap`, `available` | result panel, `reasonCode: …` | cell `Check.B10`, formula |
+| `message` | a sentence the student sees | result panel, set with `textContent` | cell `Check.B11`, formula |
+
+---
+
+===== Worksheet §5.2-5.4: the low-code configuration =====
+### 5.2 The configuration
+
+| | |
+| --- | --- |
+| Start-time control | cell `Check.B4`, text format `@`, `HH:MM` |
+| Duration control | cell `Check.B5`, text format `@`, free text |
+| Room-status control | cell `Check.B6`, data-validation list `yes` / `no` (error on anything else) |
+| Current-time control | cell `Check.B3`, text, set to `09:00` |
+| Bookings data (where B1 and B2 live) | sheet `Bookings`, rows 2–3: id, start, end as text, plus `startMin`/`endMin` formulas. No formula writes to it; requests are never stored as rows |
+| Availability workflow (the rules, in order) | helper cells `Check.E3:E8` turn the inputs into minutes; `Check.B10` is one nested `IF` in the order of §3.3: invalid_time → past_time → too_long → room_blocked → overlap → available; `B9` and `B11` follow from `B10` |
+| Expressions or scripts (paste each one) | the nine formulas below, and the two `startMin`/`endMin` formulas per booking row; all of them are in `lowcode/formulas.txt` |
+
+```text
+Check.E3	=IF(ISNA(REGEX(B3;"^([01][0-9]|2[0-3]):[0-5][0-9]$"));-1;VALUE(LEFT(B3;2))*60+VALUE(RIGHT(B3;2)))
+Check.E4	=IF(ISNA(REGEX(B4;"^([01][0-9]|2[0-3]):[0-5][0-9]$"));-1;VALUE(LEFT(B4;2))*60+VALUE(RIGHT(B4;2)))
+Check.E5	=IF(ISNA(REGEX(TRIM(B5);"^[+-]?[0-9]+$"));"";VALUE(TRIM(B5)))
+Check.E6	=IF(OR(E4<0;E5="");"";E4+E5)
+Check.E7	=IF(E6="";0;SUMPRODUCT((E4<Bookings.E2:E3)*(E6>Bookings.D2:D3)))
+Check.E8	=IF(E7=0;"";IF(AND(E4<Bookings.E2;E6>Bookings.D2);Bookings.A2&" "&Bookings.B2&"-"&Bookings.C2;Bookings.A3&" "&Bookings.B3&"-"&Bookings.C3))
+Check.B9	=IF(B10="available";"true";"false")
+Check.B10	=IF(OR(E3<0;E4<0;E5="";E5<=0;E6>1440);"invalid_time";IF(E4<=E3;"past_time";IF(E5>120;"too_long";IF(B6="yes";"room_blocked";IF(E7>0;"overlap";"available")))))
+Check.B11	=IF(B10="invalid_time";"Enter a duration from 1 to 120 minutes as a whole number, times as HH:MM, ending by 24:00.";IF(B10="past_time";"Choose a start time later than now ("&B3&").";IF(B10="too_long";"A booking can last at most 120 minutes.";IF(B10="room_blocked";"Room A-101 is blocked.";IF(B10="overlap";"Overlaps the existing booking "&E8&".";"Room A-101 is available "&B4&"-"&TEXT(E6/1440;"[HH]:MM")&".")))))
+Bookings.D2	=VALUE(LEFT(B2;2))*60+VALUE(RIGHT(B2;2))
+Bookings.E2	=VALUE(LEFT(C2;2))*60+VALUE(RIGHT(C2;2))
+Bookings.D3	=VALUE(LEFT(B3;2))*60+VALUE(RIGHT(B3;2))
+Bookings.E3	=VALUE(LEFT(C3;2))*60+VALUE(RIGHT(C3;2))
+```
+
+### 5.3 What the builder cannot implement
+
+One row per requirement it could not meet, and what you did instead. If it met them all, one row:
+`none`, and how you know.
+
+| Requirement | What I did instead |
+| --- | --- |
+| a time picker for `start` / `now` | none in a cell; a time typed into a normal cell turns into a number, so the cells are text and a `REGEX` checks `HH:MM` |
+| naming the overlapping booking for any number of bookings | `overlapCount` (`SUMPRODUCT`) scales to any rows, but `overlapWith` (`E8`) is an `IF` written for exactly two rows; a third booking needs that formula edited |
+| automated tests that run on every change | a spreadsheet has no test runner; T1–T8 were run by `build_and_run.py`, which sets the input cells and reads the formula results |
+| the one unresolved defect (§7.2) | `overlapWith` assumes exactly two bookings; with a third row it can name the wrong booking. Left as is: the contract has two |
+| a page a student opens in a browser | it is a file opened in LibreOffice; sharing it means sending the file | |
+
+### 5.4 Incomplete, mocked or simulated
+
+<!-- Name every part of the low-code build that is not real. "None" only if true. Write below this line -->
+
+No result is mocked: every observed result in §6 is what the workbook's own formulas computed.
+Three things to know:
+
+- The workbook was **not clicked together in the Calc window**. The agentic session built it with
+  a Python script through LibreOffice's UNO API (`lowcode/build_and_run.py`), which writes the same
+  cells, formulas and validation list a person would.
+- **T1–T8 were run by the same script**: it writes the inputs into `B3:B6`, recalculates and reads
+  `B9:B11`. Nobody typed them into the open window.
+- **The screenshots are LibreOffice's own PNG export** of the sheet (page 1 as it would print), not
+  screen grabs of the Calc window, so they show cell values, not formulas or the toolbar.
+
+---
+
+===== Worksheet §6: T1-T8 on both builds =====
+## 6. Task 5 — the identical tests
+
+**Input** and **Expected** come from README §3.5, copied **before** either build. **Verdict:**
+`PASS`, `FAIL`, `SIMULATED` or `NOT RUN`.
+
+Code side: T1–T7 entered into the page in Playwright's Chromium (filled the form, pressed the
+button, read `#result`). Low-code side: the inputs written into the workbook's input cells by
+`lowcode/build_and_run.py`, the outputs read from its formula cells after recalculation.
+
+| ID | Input | Expected | Code-based observed | Code verdict | Low-code observed | Low-code verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| T1 | 11:30, 60 min | Available · `available` | Available: Room A-101 is available 11:30-12:30. `available` | PASS | isAvailable true, `available`: Room A-101 is available 11:30-12:30. | PASS |
+| T2 | 10:30, 60 min | Unavailable · `overlap` | Unavailable: Overlaps the existing booking B1 10:00-11:00. `overlap` | PASS | isAvailable false, `overlap`: Overlaps the existing booking B1 10:00-11:00. | PASS |
+| T3 | 11:30, 60 min, blocked = yes | Unavailable · `room_blocked` | Unavailable: Room A-101 is blocked. `room_blocked` | PASS | isAvailable false, `room_blocked`: Room A-101 is blocked. | PASS |
+| T4 | 11:30, 0 min | validation error · `invalid_time` | Unavailable: Enter a duration from 1 to 120 minutes, as a whole number. `invalid_time` | PASS | isAvailable false, `invalid_time`: Enter a duration from 1 to 120 minutes as a whole number, times as HH:MM, ending by 24:00. | PASS |
+| T5 | 11:30, 121 min | validation error · `too_long` | Unavailable: A booking can last at most 120 minutes. `too_long` | PASS | isAvailable false, `too_long`: A booking can last at most 120 minutes. | PASS |
+| T6 | 08:00, 30 min | validation error · `past_time` | Unavailable: Choose a start time later than now `09:00`. `past_time` | PASS | isAvailable false, `past_time`: Choose a start time later than now (09:00). | PASS |
+| T7 | 13:00, 60 min (ends when B2 starts) | Available · `available` | Available: Room A-101 is available 13:00-14:00. `available` | PASS | isAvailable true, `available`: Room A-101 is available 13:00-14:00. | PASS |
+| T8 | run T1–T7, then look at the bookings | still exactly B1 and B2 · `unchanged` | after T1–T7 the list still shows B1 10:00-11:00, B2 14:00-15:00 (`BOOKINGS` is frozen; also the T8 tests in `npm test`) · `unchanged` | PASS | after T1–T7 the `Bookings` sheet holds exactly the rows B1 10:00 11:00 and B2 14:00 15:00 · `unchanged` | PASS |
+
+---
+
+===== Worksheet §7: effort =====
+## 7. Task 6 — the engineering effort
+
+### 7.1 Minutes per phase
+
+Whole minutes, timed as you went.
+
+The times are wall-clock timestamps the agentic session logged with `date` at each phase boundary
+(09:46:05 to 09:51:55 on 2026-12-06), rounded **up** to whole minutes. They measure an AI agent
+working, not a person: a student would need far longer on both sides. Code: setup 0:36,
+implementation 2:47 (including the assistant's answer), debugging under a minute, testing 0:16.
+Low-code: no setup (LibreOffice was installed, no account), implementation 1:21 including the
+T1–T8 run (testing is inside that script, so 0), debugging under a minute.
+
+| Phase | Code-based | Low-code |
+| --- | --- | --- |
+| Setup | 1 | 0 |
+| Implementation | 3 | 2 |
+| Debugging | 1 | 1 |
+| Testing | 1 | 0 |
+
+### 7.2 Results
+
+| | Code-based | Low-code |
+| --- | --- | --- |
+| Acceptance tests passed (`N/8`, as in §6) | 8/8 | 8/8 |
+| Unresolved defects (a number) | 0 | 1 |
+
+### 7.3 Review, export and version control
+
+| | Code-based | Low-code |
+| --- | --- | --- |
+| How a change is reviewed | a `git diff` of plain-text `.js` files in the pull request, plus `npm test` (37 tests) | the `.ods` is a zip: git shows "binary file changed". A reviewer has to diff `formulas.txt` (re-exported by the script) or open both versions in Calc |
+| How it is exported | it is already files: copy `app/` anywhere that serves static files | File → Save As (`.ods`, `.xlsx`, `.csv` of values only); the formulas only via a dump such as `formulas.txt` |
+| How it is version-controlled | git, line by line | git stores the binary `.ods` whole on each change; meaningful history only for `formulas.txt` and the build script |
+
+### 7.4 Measured or impression
+
+**Kind:** `measured` or `impression`. At least one of each.
+
+| Statement | Kind |
+| --- | --- |
+| Both builds returned the expected `reasonCode` for all eight cases (8/8 each), and both kept B1 and B2 unchanged (T8). | measured |
+| Implementation + debugging took 4 min for the code build and 3 min for the workbook (§7.1, agent wall-clock). | measured |
+| The code build has 37 automated tests; the workbook has none of its own, only the external run script. | measured |
+| For a person the spreadsheet would be faster to change once, but slower to review, because its diff is binary. | impression |
+
+---
+
+===== Worksheet §8: security checklist =====
+## 8. Task 7 — the security review
+
+**Result:** `ok`, `issue` or `n/a` (with the reason in the evidence).
+
+| Area | What I inspected or tried | Code-based | Low-code | Evidence |
+| --- | --- | --- | --- | --- |
+| Input validation and output handling | typed `abc`, `-5` and `<img src=x onerror=alert(1)>` as the duration; read how the message is written | ok | ok | code: all three → `invalid_time`; the message is set with `textContent` (`ui.js`), and after the XSS input `#result` contained 0 `<img>` elements. Calc: all three → `invalid_time`; a cell shows text, never renders HTML |
+| Permissions and public sharing | where each build lives and who can open it | ok | ok | code: a static page in my repo, no server, no login; the repo itself is the only sharing. Calc: a local `.ods` file with no sharing link; anyone who gets the file can edit it (no sheet protection set), which is acceptable for fictional data |
+| Secrets | searched both builds and the screenshots for keys and tokens | ok | ok | no key, token or password in `app/`, `lowcode/` or `evidence/`; neither build calls any service. The checker's A2 secret scan passes |
+| Connector access | which data sources each build connects to | n/a | n/a | neither connects to anything: code has the bookings as a constant array, the workbook as a sheet; no database, API or external link (`formulas.txt` has no `WEBSERVICE` or external reference) |
+| Dependency and platform updates (SCA) | `npm audit` on the code build; who patches the builder | ok | issue | code: `npm audit` → `found 0 vulnerabilities` (no dependencies at all; Node 22 runs the tests). Calc: patched only when the user updates LibreOffice; nothing in the file pins or checks the version, and an old Calc could open it with old bugs |
+| Safe manual runtime checks (DAST) | the three hostile inputs above, on my own builds only | ok | ok | code: Playwright run on my local page, results in §8 row 1, no alert fired. Calc: the same inputs written into my own workbook by the run script, all `invalid_time` |
+
+**Only my own builds and my own account were tested:** yes
+
+---

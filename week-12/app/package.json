@@ -1,0 +1,9 @@
+{
+  "name": "smart-campus-week-12",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Smart Campus availability checker, plain HTML/JS, fictional data",
+  "scripts": {
+    "test": "node --test"
+  }
+}

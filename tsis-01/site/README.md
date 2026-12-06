@@ -5,7 +5,8 @@ in three languages (Kazakh, Russian, English). Dark theme, no framework, no buil
 no third-party requests.
 
 - **Stack:** HTML5, one CSS file, vanilla JavaScript, system fonts, inline SVG icons.
-- **Hosting:** InfinityFree (Apache-compatible, static files only).
+- **Hosting:** static files. Live at https://se.dtorossyan.dev on David's VPS (nginx, Let's Encrypt);
+  `.htaccess` holds the same rules for an Apache host such as InfinityFree.
 - **Languages:** `i18n/en.json`, `i18n/ru.json`, `i18n/kk.json` with identical keys.
   The HTML ships complete English text, so every page reads without JavaScript.
 
@@ -83,7 +84,13 @@ node tools/e2e.mjs https://YOUR-DOMAIN  # the deployed site
 cwebp -q 75 -resize 400 400 -metadata none source.jpg -o img/me.webp
 ```
 
-## Deploy to InfinityFree
+## Deploy to the VPS (live)
+
+The nginx server block is `../deploy/nginx-se.dtorossyan.dev.conf` (the `.htaccess` rules in nginx
+form; certbot added the TLS lines). Upload the same files as below into `/var/www/se.dtorossyan.dev`,
+then run `nginx -t` and reload nginx. Certificate: `certbot --nginx -d se.dtorossyan.dev --redirect`.
+
+## Deploy to InfinityFree (alternative)
 
 1. Create a hosting account in the InfinityFree client area and attach your domain or a free
    subdomain.

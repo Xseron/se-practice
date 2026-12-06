@@ -13,12 +13,12 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Vibe-coding platform and plan (`free` and its name) | Claude Code (Anthropic's CLI agent; no Bolt.new) on the plan David already has; no tokens or subscription bought for this TSIS. This is not a free tier, which departs from the brief's 'free tokens' rule; disclosed in `AI_USAGE.md` |
+| Vibe-coding platform and plan (`free` and its name) | Claude Code (Anthropic's CLI agent; no Bolt.new) on David's existing **Claude Max** subscription (paid); no tokens or subscription bought for this TSIS. This is not a free tier, which departs from the brief's 'free tokens' rule; disclosed in `AI_USAGE.md` |
 | Assistant (tool) | Claude Code v2.1.332: headless `claude -p` (tools disabled) for the recorded exchanges, an agentic Claude Code session (VS Code) for the rest — see `AI_USAGE.md` |
 | Exact model (with its version, or `not displayed`) | claude-opus-5-5 (Claude Opus 5.5) |
 | Stack (HTML/CSS/JS, PHP, React…, and any CSS framework) | static HTML + CSS + vanilla JavaScript, no framework, no build step; texts in `site/i18n/{kk,ru,en}.json` |
 | Languages of the site (Kazakh, Russian, English; a mother tongue in place of one: say which) | Kazakh, Russian, English |
-| Hosting (InfinityFree, the subdomain) | InfinityFree, free subdomain (recorded in §9.1 once created) |
+| Hosting (InfinityFree, the subdomain) | **Not InfinityFree:** David's own VPS (Ubuntu 24.04, nginx 1.24) at `https://se.dtorossyan.dev`, a subdomain of his own domain `dtorossyan.dev`, with a Let's Encrypt certificate (certbot). David's decision on 2026-12-06; the server and the domain existed before and host his other sites, so nothing was bought for this TSIS. This departs from the brief's InfinityFree requirement (§9.1, §9.3). The nginx config is `deploy/nginx-se.dtorossyan.dev.conf`; `site/.htaccess` is kept for an Apache host |
 
 ---
 
@@ -50,7 +50,7 @@ At least 8 functional requirements:
 | FR-07 | Watches presents the watch-collecting hobby: an intro paragraph and what David looks for in a watch, in all three languages; no invented models or prices. |
 | FR-08 | Contact lists Telegram, GitHub, LinkedIn and the e-mail david.torossyan@pm.me, and has a form: name 1–100 characters, e-mail `x@y.z`, message 10–1500 characters, and the finished `mailto:` URL at most 2000 characters (some mail handlers cut longer links; a Cyrillic letter takes 6 characters once encoded). Errors appear next to each field in the current language; valid input opens a pre-filled e-mail. The address is also shown with a Copy button for visitors without a mail client. |
 | FR-09 | Privacy states in all three languages what the site publishes, that it stores only the language choice in the browser, and that it has no trackers. |
-| FR-10 | A missing page shows a 404 page (`.htaccess` `ErrorDocument 404`) in the current language with a way back home.
+| FR-10 | A missing page shows a 404 page (nginx `error_page 404` on the live server; `ErrorDocument 404` in `.htaccess` for Apache) in the current language with a way back home.
 | FR-11 | Every page ships complete English text in its HTML, so it reads without JavaScript and in link previews; `<title>` and the meta description change with the language; `hreflang` links name the three versions. | |
 
 At least 6 non-functional requirements. **Quality:** responsiveness, usability, accessibility,
@@ -63,7 +63,7 @@ privacy, security, performance, maintainability: all seven covered between them.
 | NFR-03 | accessibility | Every image has a meaningful `alt`; text contrast at least 4.5:1 (3:1 for large text, controls and the focus ring); decorative images `alt=""`; the whole site is usable by keyboard with a visible focus ring; axe reports no serious or critical violation. |
 | NFR-04 | usability | Desktop: any page is one click from any other; under 1080 px at most two taps (menu, link). The current page is marked in the navigation. |
 | NFR-05 | privacy | No student ID, phone number, home address, grades or documents anywhere in the source or on the site; the site itself sets no cookies and makes no third-party requests (no analytics, fonts or CDNs); it stores only the language choice, in localStorage. The Privacy page says that the host may set a technical cookie and keep server logs. |
-| NFR-06 | security | `http://` answers with a 301 redirect to `https://` (`.htaccess`); no secrets in the repository or its history; form input is never inserted as HTML (no `innerHTML` with user data) and is passed to the `mailto:` URL only through `encodeURIComponent`. |
+| NFR-06 | security | `http://` answers with a 301 redirect to `https://` (nginx on the live server, `.htaccess` for Apache); no secrets in the repository or its history; form input is never inserted as HTML (no `innerHTML` with user data) and is passed to the `mailto:` URL only through `encodeURIComponent`. |
 | NFR-07 | maintainability | Texts live in one JSON file per language with identical keys; `node tools/check-i18n.js` exits non-zero if a key is missing or empty in any language; HTML and CSS are shared by all three languages. |
 
 ### 2.3 User stories and acceptance criteria
@@ -101,17 +101,17 @@ At least one criterion per story, in Given / When / Then:
 
 | Item | Stories / requirements | Priority | Iteration | Status |
 | --- | --- | --- | --- | --- |
-| InfinityFree account, subdomain and SSL requested first (hours of delay possible) | §9, NFR-06 | must | 1 | David |
+| InfinityFree account, subdomain and SSL requested first (hours of delay possible) | §9, NFR-06 | must | 1 | replaced: David's own VPS, A record `se` and Let's Encrypt certificate (2026-12-06) |
 | Requirements, content inventory, privacy decisions | §2, §3 | must | 1 | done |
-| Design: sitemap, wireframes, UML, architecture | §4 | must | 1 | planned |
-| Page shell, navigation, dark theme, i18n engine with kk/ru/en JSON | FR-01–FR-03, NFR-01, NFR-07 | must | 1 | planned |
-| Home, About, Projects content in three languages | FR-04–FR-06, US-01, US-02, US-07 | must | 1 | planned |
-| Contact page with validated mailto form | FR-08, US-05, NFR-06 | must | 2 | planned |
-| Privacy page | FR-09, US-06, NFR-05 | must | 2 | planned |
-| Watches page | FR-07 | should | 2 | planned |
-| 404 page, no-JS default text, hreflang | FR-10, FR-11 | could | 2 | planned |
-| Tests, axe, HTML validation, 500 KB budget check, agentic review | §7, §8, NFR-02, NFR-03 | must | 2 | planned |
-| Deploy on InfinityFree with HTTPS, release tag | §9 | must | 2 | planned |
+| Design: sitemap, wireframes, UML, architecture | §4 | must | 1 | done |
+| Page shell, navigation, dark theme, i18n engine with kk/ru/en JSON | FR-01–FR-03, NFR-01, NFR-07 | must | 1 | done |
+| Home, About, Projects content in three languages | FR-04–FR-06, US-01, US-02, US-07 | must | 1 | done |
+| Contact page with validated mailto form | FR-08, US-05, NFR-06 | must | 2 | done |
+| Privacy page | FR-09, US-06, NFR-05 | must | 2 | done |
+| Watches page | FR-07 | should | 2 | done |
+| 404 page, no-JS default text, hreflang | FR-10, FR-11 | could | 2 | done |
+| Tests, axe, HTML validation, 500 KB budget check, agentic review | §7, §8, NFR-02, NFR-03 | must | 2 | done |
+| Deploy on InfinityFree with HTTPS, release tag | §9 | must | 2 | done on David's VPS (`se.dtorossyan.dev`), not InfinityFree |
 | Watch photo gallery | FR-07 | could | 3 | not planned for launch |
 
 ### 2.5 Checkpoints
@@ -326,10 +326,10 @@ first four each at least once. Use the columns of your three languages.
 | How I reviewed the translations (and which tools assisted) | the AI (claude-opus-5-5) wrote all three versions from the English facts; `node tools/check-i18n.js` (133 keys, none missing or empty) and test T-04 (no Russian or Kazakh string left identical to English); David's own reading of the Russian and Kazakh pages: see the note under this table |
 | How the switch keeps the visitor on the same page | the KK / RU / EN links are `?lang=` links to the current page; `i18n.js` swaps the texts in place, saves the choice in localStorage and keeps `?lang=` in the address (tests T-02, T-03) |
 | `lang` attribute per language | `<html lang="en">` in the HTML, switched by `i18n.js` to `kk` / `ru` / `en`; the language links carry `hreflang` and `lang` (T-02: `lang=kk` after the switch) |
-| UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">` and `AddDefaultCharset UTF-8` in `.htaccess`; locally all nine letters ә ғ қ ң ө ұ ү һ і found on About in Kazakh (T-02); on the deployed site: §9.2 |
+| UTF-8 and Kazakh letters checked on the deployed site | `<meta charset="utf-8">`, and `charset utf-8` in the nginx config (`AddDefaultCharset UTF-8` in `.htaccess` for Apache); locally all nine letters ә ғ қ ң ө ұ ү һ і found on About in Kazakh (T-02); on the deployed site: §9.2 |
 
-David's review of the Russian and Kazakh texts: **not done yet** (to be filled in after he reads the
-deployed pages).
+David's review of the Russian and Kazakh texts: **done** on 2026-12-06. He read the texts and
+approved all of them without changes.
 
 ---
 
@@ -462,7 +462,10 @@ With at least one other person. Their role, not their name.
 
 | Tester (role) | What they tried | What they found | What I corrected |
 | --- | --- | --- | --- |
-| | | | |
+| David himself (the site's owner), **not another person** | went through the deployed site on 2026-12-06; in his words: "я протестировал ничего не нашел" ("I tested it, found nothing"). He did not record the individual steps | nothing | nothing |
+
+No other person has tested the site, so this test does not meet the brief's "with at least one
+other person". It is kept as a known FAIL (L11) in §9.3 and `submission.yml`.
 
 ### 7.5 Security and dependability
 
@@ -473,7 +476,7 @@ With at least one other person. Their role, not their name.
 | Secret handling | ok | no keys, tokens or passwords exist; checker W2/W3 scans clean; `.gitignore` excludes `node_modules/` and `.env` |
 | Authentication (`none`, or the threat model) | none | no login: everything on the site is public by David's choice (§3.2); nothing private to protect |
 | Graceful failure | ok | missing page → localized 404 (T-12); a translation file that fails to load leaves the English page visible (T-13); no JavaScript → full English text (T-14); the photo has width/height and `alt`, so a broken image keeps the layout |
-| Backup of source files | ok | the whole source is in git (branch `tsis-01`, pushed to GitHub); InfinityFree holds only an uploaded copy |
+| Backup of source files | ok | the whole source is in git (branch `tsis-01`, pushed to GitHub); the VPS holds only an uploaded copy (`/var/www/se.dtorossyan.dev`) |
 
 ---
 
@@ -529,7 +532,7 @@ At least 3 `accepted`, 1 `corrected` (accepted after you fixed it) and 1 `reject
 | 5 | Review #12: the "Valid CSS" badge links to `check/referer` with `rel="noreferrer"`, so the validator gets no page to check | accepted | Correct: `noreferrer` and the `strict-origin-when-cross-origin` policy both remove the page URL. The badge now links to `validator?uri=<site>/css/style.css` (filled from `SITE_ORIGIN` in `tools/sync.mjs` after deploy; until then, the validator's home page). The claim itself was verified: W3C CSS validator 0 errors (§7.3) | `site/partials/footer.html`, `site/tools/sync.mjs` |
 | 6 | Refactor (`chat/resp_refactor.md`): keep the header and footer once in `partials/` and copy them into the pages with a sync script, written in Go | corrected | The idea fits FR-11 (pages stay complete HTML, no JS include) and the "upload files" deploy. Corrected: written as `tools/sync.mjs` in Node instead of Go, because the project already uses Node for `check-i18n.js` and the e2e tests and Go would add a second toolchain for one script; the AI's header partial also lacked the Privacy item and the 404 page's absolute paths, so I added `{{root}}` and the sixth link. The first sync run fixed two real divergences the review reported (#6): `contact.html` had no Instagram/Threads links and `about.html` had a corrupted GitHub icon path (`2.330.66`) | `site/partials/`, `site/tools/sync.mjs`, AGENTS.md rule; T-23 (`sync.mjs --check` exit 0, 6 social links on every page) |
 | 7 | Review #7: remove "HSM integrations" from the Gamma Technologies texts as an extra NDA detail | rejected | David's decision: the same wording is already public in his own portfolio, so the site discloses nothing new. FR-06 and AGENTS.md now name HSM integrations explicitly. The other half of #7 was accepted: FR-04/FR-05 said "CS", the site says Software Engineering, so the requirements were corrected to match the facts | `report.md` §2.2 FR-04–FR-06 |
-| 8 | Review #2: InfinityFree's bot/JS challenge may hide the HTML from no-JS visitors and link-preview bots; move to GitHub Pages / Netlify | rejected | The assignment requires InfinityFree hosting. Instead, the risk is checked on the live URL (`curl` with a bot user agent, a no-JS browser profile) and recorded in §9.2/§9.3 as a hosting limitation if the challenge appears | §9.2, §9.3 |
+| 8 | Review #2: InfinityFree's bot/JS challenge may hide the HTML from no-JS visitors and link-preview bots; move to GitHub Pages / Netlify | corrected | First rejected because the brief requires InfinityFree. Then David decided to host on his own VPS instead (nginx, Let's Encrypt), which removes the challenge without GitHub Pages or Netlify; this departs from the brief (§1, §9.3). The `.htaccess` rules were translated into the nginx config | `deploy/nginx-se.dtorossyan.dev.conf`; §9.2: a bot user agent and a no-JS browser get the real HTML |
 
 Not done before launch: #4 (an old `?lang` in history can override a newer saved choice), #8 (absolute `hreflang`, canonical, `og:image` — they need the final domain), #9 (mobile focus order: Menu before the language links), #10 (language links announced as "K K"). They stay in §9.1 *Known limitations*.
 

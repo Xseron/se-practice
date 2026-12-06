@@ -123,7 +123,7 @@
   "privacy.cookiesTitle": "Cookies and trackers",
   "privacy.cookiesText": "The site itself sets no cookies and uses no analytics, trackers, ads, external fonts or CDNs. Every file is served from this site.",
   "privacy.hostTitle": "Hosting",
-  "privacy.hostText": "The site is hosted by InfinityFree. The host may set a technical cookie (for example, for its protection against bots) and keep server logs, such as IP address, time and the requested page. These are controlled by the host, not by this site.",
+  "privacy.hostText": "The site runs on my own server (a VPS) with nginx. The web server keeps standard access logs (IP address, time and the requested page) for 14 days, to operate and protect the server. It sets no cookies.",
   "privacy.formTitle": "Contact form",
   "privacy.formText": "The contact form sends nothing to this site and stores nothing. It only opens your own e-mail app with a pre-filled message.",
   "privacy.contactTitle": "Questions",

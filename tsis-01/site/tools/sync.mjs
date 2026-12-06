@@ -20,7 +20,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Public origin of the deployed site, no trailing slash. Set after deploy.
-const SITE_ORIGIN = '';
+const SITE_ORIGIN = 'https://se.dtorossyan.dev';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');

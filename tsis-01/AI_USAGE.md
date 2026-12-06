@@ -6,24 +6,24 @@ including anything an AI tool produced. Every claim on your website is yours.
 
 | Tool / platform | Exact model / plan | Used for | Which files it touched |
 | --- | --- | --- | --- |
-| Claude Code v2.1.332, headless `claude -p --safe-mode --tools "" --no-session-persistence`, neutral system prompt, one fresh session per prompt | claude-opus-5-5 (Claude Opus 5.5), David's paid Claude plan (not a free tier, see report §1) | first version (Task 4): exchange 2 in `ai-evidence.md` | none directly (no tools). Its answer `chat/resp_impl.md` was split into the files of `site/` by a script and committed unchanged as `b55dc98` |
+| Claude Code v2.1.332, headless `claude -p --safe-mode --tools "" --no-session-persistence`, neutral system prompt, one fresh session per prompt | claude-opus-5-5 (Claude Opus 5.5), David's Claude Max subscription (paid, not a free tier; see report §1). All AI work in this TSIS was done in Claude Code | first version (Task 4): exchange 2 in `ai-evidence.md` | none directly (no tools). Its answer `chat/resp_impl.md` was split into the files of `site/` by a script and committed unchanged as `b55dc98` |
 | the same headless setup | claude-opus-5-5 | agentic review (Task 7): exchange 6 | none; `chat/turn_review.txt`, `chat/resp_review.*`. The fixes are in `59e6973` |
 | Claude Code (VS Code extension), agentic session | claude-opus-5-5 | translations (Task 5): every Kazakh and Russian text was written by the AI (first version, then edits in this session); no machine-translation service was used | `site/i18n/kk.json`, `site/i18n/ru.json` |
 | the same headless setup | claude-opus-5-5 | planning, debugging, testing and refactoring reviews: exchanges 1, 3, 4, 5 | none; `chat/turn_*.txt`, `chat/resp_*` |
-| Claude Code (VS Code extension), agentic session, run at David's request to do the whole assignment ("you ask, I decide, you write the text") | claude-opus-5-5 | Everything else. The session asked David the questions (audience, what to publish, contacts, design, watches, stacks, Black Ice, photo, the review decisions); David answered and decided. The session wrote all the text of `report.md` (§1–§9) from those answers, the design files, all site edits after `b55dc98`, the tests and tools, the six prompts above, the *My evaluation* texts in `ai-evidence.md`, this file (except the lines left for David) and `submission.yml`, and it made the git commits | `report.md`, `ai-evidence.md`, `AI_USAGE.md`, `submission.yml`, `design/*`, `chat/*`, every file in `site/` except `site/img/me.webp` (David's photo) and `site/img/vcss-blue.png` (the W3C badge) |
+| Claude Code (VS Code extension), agentic session, run at David's request to do the whole assignment ("you ask, I decide, you write the text") | claude-opus-5-5 | Everything else. The session asked David the questions (audience, what to publish, contacts, design, watches, stacks, Black Ice, photo, the review decisions); David answered and decided. The session wrote all the text of `report.md` (§1–§9) from those answers, the design files, all site edits after `b55dc98`, the tests and tools, the six prompts above, the *My evaluation* texts in `ai-evidence.md`, this file (except the lines left for David) and `submission.yml`, and it made the git commits. It also deployed the site to David's VPS over SSH at his request (nginx server block, Let's Encrypt certificate via certbot, file upload) and ran the checks on the live site | `report.md`, `ai-evidence.md`, `AI_USAGE.md`, `submission.yml`, `design/*`, `chat/*`, `deploy/*`, `evidence/*`, every file in `site/` except `site/img/me.webp` (David's photo) and `site/img/vcss-blue.png` (the W3C badge) |
 
 The reflection (§10) is **not** written by the AI: the brief requires it in David's own words.
 
 **I used only free plans and free tokens; I bought no subscription, host or domain:** no
 
-No host or domain was bought (InfinityFree free subdomain). The assistant ran on David's existing
-paid Claude plan, not on free tokens.
+No host or domain was bought: the site runs on David's existing VPS and his existing domain
+(`se.dtorossyan.dev`). The assistant ran on David's existing Claude Max subscription, not on free
+tokens.
 
-**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** no
-<!-- David: change to yes after reading every page in all three languages. -->
+**Every fact about me on the website is true, and I checked every sentence the AI wrote about me:** yes
 
-Every fact on the site comes from David's answers (report §3.1), and invented content found in the
-first version was removed (§5.2). David has not yet read every sentence himself.
+Every fact on the site comes from David's answers (report §3.1); invented content found in the
+first version was removed (§5.2). David read the pages and confirmed them on 2026-12-06.
 
 **No student ID, home address, phone number, grades or documents are published:** yes
 
@@ -34,12 +34,11 @@ Checked by the TSIS checker (W3) and by a search of `site/` and the git history.
 There is no other person on the site. The only photo is David's own (`img/me.webp`); he confirmed
 he holds the rights.
 
-**I reviewed every translation myself; automated translation only assisted:** no
-<!-- David: change to yes after reading kk.json and ru.json (or the pages in KK and RU). -->
+**I reviewed every translation myself; automated translation only assisted:** yes
 
-The Kazakh and Russian texts were written by the AI; the checker and the tests confirm that every
-key exists, none is empty or left in English, and the Kazakh letters are correct. David's own
-reading is pending (report §6.2).
+The Kazakh and Russian texts were written by the AI (claude-opus-5-5); the checker and the tests
+confirm that every key exists, none is empty or left in English, and the Kazakh letters are
+correct. David read the Kazakh and Russian texts on 2026-12-06 and approved them (report §6.2).
 
 **Every important finding of the agentic review was verified by me before I acted on it:** no
 

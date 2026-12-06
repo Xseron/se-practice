@@ -2,7 +2,8 @@
 
 ## Scope
 
-Static personal website of David Torossyan, hosted on InfinityFree (Apache, static files).
+Static personal website of David Torossyan, served as static files (live: nginx on David's VPS at se.dtorossyan.dev;
+`.htaccess` keeps the same rules for an Apache host).
 You may edit: `*.html`, `partials/*.html`, `css/style.css`, `js/*.js`, `i18n/*.json`, `.htaccess`, `tools/`,
 `README.md`, `AGENTS.md`.
 Out of scope: frameworks, build steps, package managers, server-side code (PHP), CDNs,

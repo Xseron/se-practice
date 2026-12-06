@@ -1,8 +1,8 @@
 # Week 07 — Lab report
 
-**Name:**
+**Name:** David Torossyan
 **Group:**
-**Date:**
+**Date:** 2026-12-06
 
 Fill in every section. **Do not delete, rename or renumber the headings.** The checker and the
 grader find your answers by them. You can add rows to any table, but never remove its header.
@@ -13,13 +13,13 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| Project I continue (`week-06` = my Week 06 Bolt project, `starter` = the provided starter) | |
-| Bolt project link (or `not shared`, and why) | |
+| Project I continue (`week-06` = my Week 06 Bolt project, `starter` = the provided starter) | week-06 (the final `week-06/prototype/`, plain HTML/JS, built with Claude instead of Bolt; see Week 06) |
+| Bolt project link (or `not shared`, and why) | not shared: the Week 06 project was not made in Bolt.new, so there is no Bolt project |
 | Assistant that generated the tests (tool) | |
 | Exact model (with its version, or `not displayed`) | |
-| Where I ran the tests (Bolt terminal / my computer / Codespace) | |
+| Where I ran the tests (Bolt terminal / my computer / Codespace) | my computer: Windows 10, Node.js v22.16.0, in `week-07/app` |
 | Vitest version (the `RUN  v…` line of a run) | |
-| Test command | |
+| Test command | `npx vitest run` (also `npm test`) in `week-07/app` |
 
 ---
 
@@ -29,15 +29,36 @@ grader find your answers by them. You can add rows to any table, but never remov
 
 | | |
 | --- | --- |
-| File and function (or "inside the page component") | |
-| Its inputs | |
-| What it returned | |
-| How the page used it | |
+| File and function (or "inside the page component") | `checker.js`, `checkAvailability(request, data)` |
+| Its inputs | `request = { roomId, start, end, now }` (minutes) and the whole `SAMPLE_DATA` (`rooms`, `bookings`); it looked up the room's `blocked` flag and filtered the bookings by `roomId` itself |
+| What it returned | `{ available: boolean, reasons: string[] }`: one explanation line per broken rule; `available` is true when there are no reasons |
+| How the page used it | `app.js` (a classic script, globals) called it on submit, after its own whole-number check, and passed the object to `showResult`, which shows `✔ Available` / `✖ Unavailable` and the reasons |
 
 **What I changed to extract `canBook`.** Say which file it now lives in, what you moved, and why
 the behaviour did not change. Also say which file of the page now calls it. 40 words or more.
 
 <!-- Write below this line -->
+
+`canBook({ start, end, now, blocked, bookings })` now lives in `app/src/booking.js`. Its conditions
+are copied from `checkAvailability` one by one, in the same order and with the same operators
+(`start < 0 || end > DAY_END`, `start >= end`, `start <= now`, `end - start > 120`, `blocked`,
+`start < b.end && b.start < end`), but each returns `false` instead of adding a reason. The room lookup
+and the filtering of bookings by room moved to the caller, so `canBook` gets one room's `blocked` and
+`bookings`.
+
+`app.js` is now an ES module (`<script type="module">` in `index.html`) and does
+`import { canBook } from "./src/booking.js"`. On submit it finds the selected room, filters its
+bookings and takes the decision from `canBook`. `checkAvailability` in `checker.js` still supplies the
+explanation lines only; the field validation and messages stay in the page.
+
+Why the behaviour did not change: the same eleven requests (T1-T9 of Week 06, 23:00-24:00 and
+23:00-24:01) gave byte-identical page output before and after the change. A probe that made `canBook`
+always return `false` turned T1 into `✖ Unavailable`, which shows that the page's decision comes from
+`canBook`; the probe was undone before the commit. The Week 06 `node checker.test.js` still passes.
+
+Left as it is on purpose: the rules now exist twice, once in `canBook` (the decision) and once in
+`checkAvailability` (the explanation text). Removing that duplication would change the page; it is not
+part of this extraction.
 
 ---
 

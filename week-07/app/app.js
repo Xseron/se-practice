@@ -1,4 +1,7 @@
 // UI wiring. Reads SAMPLE_DATA but never modifies it.
+// The decision comes from canBook (src/booking.js); checker.js only supplies the explanation lines.
+import { canBook } from "./src/booking.js";
+
 (function () {
   const $ = (id) => document.getElementById(id);
   const form = $("check-form");
@@ -90,7 +93,11 @@
       return;
     }
     errEl.hidden = true;
-    showResult(checkAvailability({ roomId: roomSel.value, ...values }, SAMPLE_DATA));
+    const room = SAMPLE_DATA.rooms.find((r) => r.id === roomSel.value);
+    const bookings = SAMPLE_DATA.bookings.filter((b) => b.roomId === roomSel.value);
+    const available = canBook({ ...values, blocked: room.blocked, bookings });
+    const { reasons } = checkAvailability({ roomId: roomSel.value, ...values }, SAMPLE_DATA);
+    showResult({ available, reasons });
   });
 
   roomSel.addEventListener("change", () => { renderBookings(); resetFeedback(); });
